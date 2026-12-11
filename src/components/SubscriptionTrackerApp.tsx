@@ -296,7 +296,14 @@ export function SubscriptionTrackerApp() {
   const thirtyDayParts = splitCurrencyParts(summary.renewing30DaysSpendUsd, 'USD');
 
   return (
-    <div className="min-h-screen bg-[#F7F6F3] text-[#141413]">
+    <div className="min-h-dvh bg-[#F7F6F3] text-[#141413]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#141413] focus:px-3.5 focus:py-2 focus:text-xs focus:font-medium focus:text-white"
+      >
+        Skip to main content
+      </a>
+
       {/* Slim Editorial Header */}
       <header className="sticky top-0 z-30 border-b border-[#E6E4DD] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
@@ -317,12 +324,12 @@ export function SubscriptionTrackerApp() {
             </svg>
 
             <div className="flex flex-wrap items-center gap-1.5 text-sm">
-              <span className="font-semibold tracking-tight text-[#141413]">
+              <h1 className="font-semibold tracking-tight text-[#141413]">
                 SubLedger
-              </span>
+              </h1>
               <span className="text-[#D5D2C9]">/</span>
               <span className="font-medium text-[#57554E]">Veltro Labs</span>
-              <span className="ml-1 hidden rounded border border-[#E6E4DD] bg-[#FAF9F6] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8A877F] sm:inline-block">
+              <span className="ml-1 hidden rounded border border-[#E6E4DD] bg-[#FAF9F6] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#65625B] sm:inline-block">
                 Simulated
               </span>
             </div>
@@ -339,7 +346,7 @@ export function SubscriptionTrackerApp() {
                 type="button"
                 disabled={switchingRole}
                 onClick={() => void handleRoleSwitch('admin')}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`rounded px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                   session?.role === 'admin'
                     ? 'bg-white text-[#141413] shadow-sm'
                     : 'text-[#57554E] hover:text-[#141413]'
@@ -351,7 +358,7 @@ export function SubscriptionTrackerApp() {
                 type="button"
                 disabled={switchingRole}
                 onClick={() => void handleRoleSwitch('viewer')}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`rounded px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                   session?.role === 'viewer'
                     ? 'bg-white text-[#141413] shadow-sm'
                     : 'text-[#57554E] hover:text-[#141413]'
@@ -408,7 +415,10 @@ export function SubscriptionTrackerApp() {
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      <main
+        id="main-content"
+        className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8"
+      >
         {/* Unified 4-Column Architectural KPI Strip */}
         <section
           aria-label="Subscription spend and renewal summary"
@@ -420,11 +430,11 @@ export function SubscriptionTrackerApp() {
             </p>
             <p className="tabular-nums mt-2 text-[28px] font-semibold leading-none tracking-tight text-[#141413]">
               {monthlyParts.whole}
-              <span className="text-xl font-medium text-[#8A877F]">
+              <span className="text-xl font-medium text-[#65625B]">
                 {monthlyParts.fraction}
               </span>
             </p>
-            <p className="tabular-nums mt-2 text-xs text-[#8A877F]">
+            <p className="tabular-nums mt-2 text-xs text-[#65625B]">
               {formatCurrency(summary.annualSpendUsd, 'USD')} annualized run rate
             </p>
           </div>
@@ -436,7 +446,7 @@ export function SubscriptionTrackerApp() {
             <p className="tabular-nums mt-2 text-[28px] font-semibold leading-none tracking-tight text-[#141413]">
               {summary.activeCount + summary.trialCount}
             </p>
-            <p className="tabular-nums mt-2 text-xs text-[#8A877F]">
+            <p className="tabular-nums mt-2 text-xs text-[#65625B]">
               {summary.totalSeats} licensed seats · {summary.trialCount} trial ·{' '}
               {summary.cancelledCount} cancelled
             </p>
@@ -448,11 +458,11 @@ export function SubscriptionTrackerApp() {
             </p>
             <p className="tabular-nums mt-2 text-[28px] font-semibold leading-none tracking-tight text-[#141413]">
               {thirtyDayParts.whole}
-              <span className="text-xl font-medium text-[#8A877F]">
+              <span className="text-xl font-medium text-[#65625B]">
                 {thirtyDayParts.fraction}
               </span>
             </p>
-            <p className="tabular-nums mt-2 text-xs text-[#8A877F]">
+            <p className="tabular-nums mt-2 text-xs text-[#65625B]">
               {summary.dueWithin30DaysCount}{' '}
               {summary.dueWithin30DaysCount === 1 ? 'contract' : 'contracts'} due within 30 days
             </p>
@@ -468,7 +478,7 @@ export function SubscriptionTrackerApp() {
             }
             disabled={totalCount === 0}
             aria-pressed={urgentFilterActive}
-            className={`group flex flex-col justify-between p-5 text-left transition-colors ${
+            className={`group flex flex-col justify-between p-5 text-left transition-colors duration-150 ${
               urgentFilterActive
                 ? 'bg-[#FFF1F2]/75'
                 : totalCount > 0
@@ -481,13 +491,16 @@ export function SubscriptionTrackerApp() {
                 {urgentCount > 0 && (
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[#BE123C]"
+                    className="size-1.5 rounded-full bg-[#BE123C]"
                   />
                 )}
                 Attention Required (≤ 7d)
               </span>
               {totalCount > 0 && (
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#8A877F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#141413]" />
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-3.5 text-[#65625B] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#141413]"
+                />
               )}
             </div>
             <p
@@ -497,7 +510,7 @@ export function SubscriptionTrackerApp() {
             >
               {urgentCount}
             </p>
-            <p className="tabular-nums mt-2 text-xs text-[#8A877F]">
+            <p className="tabular-nums mt-2 text-xs text-[#65625B]">
               {summary.overdueCount} overdue · {summary.dueWithin7DaysCount} due ≤ 7d
               {urgentFilterActive ? ' · Filtered' : ''}
             </p>
@@ -556,12 +569,12 @@ export function SubscriptionTrackerApp() {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="mx-auto mt-2 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-[#E6E4DD] px-4 py-5 text-xs text-[#8A877F] sm:px-6 lg:px-8">
+      <footer className="mx-auto mt-2 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-[#E6E4DD] px-4 py-5 text-xs text-[#65625B] sm:px-6 lg:px-8">
         <span>
           Assessment FS-023 · Veltro Labs Standalone Prototype · Synthetic Records Only (Zero PII)
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#57554E]">
-          <Database className="h-3.5 w-3.5 text-[#0F766E]" />
+          <Database aria-hidden="true" className="size-3.5 text-[#0F766E]" />
           Storage: {STORAGE_LABEL_MAP[storageEngine]}
         </span>
       </footer>
@@ -620,16 +633,16 @@ export function SubscriptionTrackerApp() {
         <div
           role="status"
           aria-live="polite"
-          className={`animate-toast-in fixed bottom-5 right-5 z-50 flex max-w-md items-center gap-2.5 rounded-lg border px-4 py-3 text-sm font-medium shadow-lg ${
+          className={`animate-toast-in fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-50 flex max-w-md items-center gap-2.5 rounded-lg border px-4 py-3 text-sm font-medium shadow-lg ${
             toast.kind === 'success'
               ? 'border-[#E6E4DD] bg-white text-[#141413]'
               : 'border-[#FECDD3] bg-[#FFF1F2] text-[#9F1239]'
           }`}
         >
           {toast.kind === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F766E]" />
+            <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-[#0F766E]" />
           ) : (
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#BE123C]" />
+            <AlertCircle aria-hidden="true" className="size-4 shrink-0 text-[#BE123C]" />
           )}
           <span>{toast.text}</span>
         </div>

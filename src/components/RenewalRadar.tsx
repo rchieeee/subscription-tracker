@@ -29,20 +29,20 @@ export function RenewalRadar({
     >
       <div className="flex items-center justify-between border-b border-[#E6E4DD] px-5 py-3.5">
         <div>
-          <h2 className="text-[13px] font-semibold text-[#141413]">
+          <h2 className="text-balance text-[13px] font-semibold text-[#141413]">
             Upcoming Renewals Queue
           </h2>
-          <p className="mt-0.5 text-xs text-[#8A877F]">
+          <p className="mt-0.5 text-pretty text-xs text-[#65625B]">
             Next {items.length} active or trial contracts approaching billing
           </p>
         </div>
-        <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8A877F]">
+        <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#65625B]">
           Soonest first
         </span>
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center px-5 py-10 text-xs text-[#8A877F]">
+        <div className="flex flex-1 items-center justify-center px-5 py-10 text-pretty text-xs text-[#65625B]">
           No active or trial renewals queued.
         </div>
       ) : (
@@ -55,12 +55,12 @@ export function RenewalRadar({
             return (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#FAF9F6] sm:flex-nowrap"
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-[#FAF9F6] sm:flex-nowrap"
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <span
                     aria-hidden="true"
-                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${urgencyMeta.dotColor}`}
+                    className={`mt-1.5 size-2 shrink-0 rounded-full ${urgencyMeta.dotColor}`}
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -71,7 +71,7 @@ export function RenewalRadar({
                         {item.autoRenew ? 'Auto' : 'Manual'}
                       </span>
                     </div>
-                    <p className="truncate text-xs text-[#8A877F]">
+                    <p className="truncate text-xs text-[#65625B]">
                       {item.vendor} · {item.ownerName}
                     </p>
                   </div>
@@ -91,7 +91,7 @@ export function RenewalRadar({
                     <p className="tabular-nums text-[13.5px] font-semibold text-[#141413]">
                       {formatCurrency(item.cost, item.currency)}
                     </p>
-                    <p className="text-[11px] text-[#8A877F]">
+                    <p className="text-[11px] text-[#65625B]">
                       {CYCLE_SHORT_MAP[item.billingCycle]} · {item.seats} seats
                     </p>
                   </div>
@@ -105,12 +105,12 @@ export function RenewalRadar({
                         ? `Advance renewal date by 1 ${item.billingCycle} cycle`
                         : 'Viewer role is read-only'
                     }
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D5D2C9] bg-white px-2.5 text-xs font-medium text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#141413] hover:text-white disabled:cursor-not-allowed disabled:border-[#E6E4DD] disabled:bg-[#FAF9F6] disabled:text-[#A8A29E] disabled:hover:border-[#E6E4DD] disabled:hover:bg-[#FAF9F6] disabled:hover:text-[#A8A29E]"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D5D2C9] bg-white px-2.5 text-xs font-medium text-[#141413] transition-colors duration-150 hover:border-[#141413] hover:bg-[#141413] hover:text-white disabled:cursor-not-allowed disabled:border-[#E6E4DD] disabled:bg-[#FAF9F6] disabled:text-[#8A877F] disabled:hover:border-[#E6E4DD] disabled:hover:bg-[#FAF9F6] disabled:hover:text-[#8A877F]"
                   >
                     {canEdit ? (
-                      <RotateCw className={`h-3 w-3 ${isRenewing ? 'animate-spin' : ''}`} />
+                      <RotateCw className={`size-3 ${isRenewing ? 'animate-spin' : ''}`} />
                     ) : (
-                      <Lock className="h-3 w-3" />
+                      <Lock className="size-3" />
                     )}
                     {isRenewing ? 'Renewing' : 'Renew'}
                   </button>

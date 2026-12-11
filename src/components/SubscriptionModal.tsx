@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertCircle, Calendar, X } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   calculateNormalizedSpend,
   classifyUrgency,
@@ -27,6 +27,7 @@ import {
   subscriptionCreateSchema,
 } from '@/lib/validation';
 import { CYCLE_LABEL_MAP, STATUS_META, URGENCY_META } from './ui-helpers';
+import { useFocusTrap } from './useFocusTrap';
 
 interface SubscriptionModalProps {
   open: boolean;
@@ -97,6 +98,8 @@ export function SubscriptionModal({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(drawerRef, open);
 
   useEffect(() => {
     if (open) {
@@ -217,7 +220,7 @@ export function SubscriptionModal({
   }
 
   const inputBaseClass =
-    'mt-1.5 w-full rounded-md border px-3 py-2 text-sm text-[#141413] placeholder-[#A8A29E] outline-none transition-colors focus:ring-1';
+    'mt-1.5 w-full rounded-md border px-3 py-2 text-sm text-[#141413] placeholder-[#6F6C65] outline-none transition-colors duration-150 focus:ring-1';
   const inputNormalClass =
     'border-[#D5D2C9] bg-white focus:border-[#141413] focus:ring-[#141413]';
   const inputErrorClass =
@@ -235,16 +238,20 @@ export function SubscriptionModal({
         }
       }}
     >
-      <div className="animate-drawer-in flex h-full w-full max-w-[540px] flex-col border-l border-[#E6E4DD] bg-white shadow-2xl">
+      <div
+        ref={drawerRef}
+        tabIndex={-1}
+        className="animate-drawer-in flex h-full w-full max-w-[540px] flex-col border-l border-[#E6E4DD] bg-white shadow-2xl outline-none"
+      >
         {/* Sticky Drawer Header */}
         <div className="flex items-start justify-between border-b border-[#E6E4DD] px-6 py-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8A877F]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#65625B]">
               {isEditMode ? 'Update Contract' : 'New Ledger Entry'}
             </p>
             <h2
               id="subscription-modal-title"
-              className="mt-0.5 text-lg font-semibold text-[#141413]"
+              className="text-balance mt-0.5 text-lg font-semibold text-[#141413]"
             >
               {isEditMode ? editing?.name : 'Record Software Subscription'}
             </h2>
@@ -254,9 +261,9 @@ export function SubscriptionModal({
             onClick={onClose}
             disabled={submitting}
             aria-label="Close drawer"
-            className="rounded-md p-1.5 text-[#8A877F] transition-colors hover:bg-[#F2F1EC] hover:text-[#141413] disabled:opacity-50"
+            className="rounded-md p-1.5 text-[#65625B] transition-colors duration-150 hover:bg-[#F2F1EC] hover:text-[#141413] disabled:opacity-50"
           >
-            <X className="h-5 w-5" />
+            <X className="size-5" />
           </button>
         </div>
 
@@ -296,6 +303,8 @@ export function SubscriptionModal({
                     name="name"
                     type="text"
                     value={form.name}
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={fieldErrors.name ? 'err-sub-name' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({ ...p, name: e.target.value }));
                       clearFieldError('name');
@@ -306,7 +315,7 @@ export function SubscriptionModal({
                     }`}
                   />
                   {fieldErrors.name && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-name" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.name}
                     </p>
                   )}
@@ -324,6 +333,8 @@ export function SubscriptionModal({
                     name="vendor"
                     type="text"
                     value={form.vendor}
+                    aria-invalid={Boolean(fieldErrors.vendor)}
+                    aria-describedby={fieldErrors.vendor ? 'err-sub-vendor' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({ ...p, vendor: e.target.value }));
                       clearFieldError('vendor');
@@ -334,7 +345,7 @@ export function SubscriptionModal({
                     }`}
                   />
                   {fieldErrors.vendor && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-vendor" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.vendor}
                     </p>
                   )}
@@ -351,6 +362,8 @@ export function SubscriptionModal({
                     id="sub-category"
                     name="category"
                     value={form.category}
+                    aria-invalid={Boolean(fieldErrors.category)}
+                    aria-describedby={fieldErrors.category ? 'err-sub-category' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({
                         ...p,
@@ -367,7 +380,7 @@ export function SubscriptionModal({
                     ))}
                   </select>
                   {fieldErrors.category && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-category" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.category}
                     </p>
                   )}
@@ -384,6 +397,8 @@ export function SubscriptionModal({
                     id="sub-status"
                     name="status"
                     value={form.status}
+                    aria-invalid={Boolean(fieldErrors.status)}
+                    aria-describedby={fieldErrors.status ? 'err-sub-status' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({
                         ...p,
@@ -400,7 +415,7 @@ export function SubscriptionModal({
                     ))}
                   </select>
                   {fieldErrors.status && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-status" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.status}
                     </p>
                   )}
@@ -418,6 +433,8 @@ export function SubscriptionModal({
                     name="department"
                     type="text"
                     value={form.department}
+                    aria-invalid={Boolean(fieldErrors.department)}
+                    aria-describedby={fieldErrors.department ? 'err-sub-department' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({ ...p, department: e.target.value }));
                       clearFieldError('department');
@@ -428,7 +445,7 @@ export function SubscriptionModal({
                     }`}
                   />
                   {fieldErrors.department && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-department" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.department}
                     </p>
                   )}
@@ -446,6 +463,8 @@ export function SubscriptionModal({
                     name="ownerName"
                     type="text"
                     value={form.ownerName}
+                    aria-invalid={Boolean(fieldErrors.ownerName)}
+                    aria-describedby={fieldErrors.ownerName ? 'err-sub-owner' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({ ...p, ownerName: e.target.value }));
                       clearFieldError('ownerName');
@@ -456,7 +475,7 @@ export function SubscriptionModal({
                     }`}
                   />
                   {fieldErrors.ownerName && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-owner" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.ownerName}
                     </p>
                   )}
@@ -504,18 +523,20 @@ export function SubscriptionModal({
                       type="number"
                       step="0.01"
                       value={form.costInput}
+                      aria-invalid={Boolean(fieldErrors.cost)}
+                      aria-describedby={fieldErrors.cost ? 'err-sub-cost' : undefined}
                       onChange={(e) => {
                         setForm((p) => ({ ...p, costInput: e.target.value }));
                         clearFieldError('cost');
                       }}
                       placeholder="0.00"
-                      className={`tabular-nums w-full rounded-md border px-3 py-2 text-sm text-[#141413] placeholder-[#A8A29E] outline-none transition-colors focus:ring-1 ${
+                      className={`tabular-nums w-full rounded-md border px-3 py-2 text-sm text-[#141413] placeholder-[#6F6C65] outline-none transition-colors duration-150 focus:ring-1 ${
                         fieldErrors.cost ? inputErrorClass : inputNormalClass
                       }`}
                     />
                   </div>
                   {fieldErrors.cost && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-cost" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.cost}
                     </p>
                   )}
@@ -532,6 +553,8 @@ export function SubscriptionModal({
                     id="sub-cycle"
                     name="billingCycle"
                     value={form.billingCycle}
+                    aria-invalid={Boolean(fieldErrors.billingCycle)}
+                    aria-describedby={fieldErrors.billingCycle ? 'err-sub-cycle' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({
                         ...p,
@@ -548,7 +571,7 @@ export function SubscriptionModal({
                     ))}
                   </select>
                   {fieldErrors.billingCycle && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-cycle" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.billingCycle}
                     </p>
                   )}
@@ -567,6 +590,8 @@ export function SubscriptionModal({
                     type="number"
                     step="1"
                     value={form.seatsInput}
+                    aria-invalid={Boolean(fieldErrors.seats)}
+                    aria-describedby={fieldErrors.seats ? 'err-sub-seats' : undefined}
                     onChange={(e) => {
                       setForm((p) => ({ ...p, seatsInput: e.target.value }));
                       clearFieldError('seats');
@@ -577,7 +602,7 @@ export function SubscriptionModal({
                     }`}
                   />
                   {fieldErrors.seats && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-seats" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.seats}
                     </p>
                   )}
@@ -600,23 +625,28 @@ export function SubscriptionModal({
                     )}
                   </div>
                   <div className="relative mt-1.5">
-                    <Calendar className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8A877F]" />
+                    <Calendar
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-2.5 size-4 text-[#65625B]"
+                    />
                     <input
                       id="sub-renewal-date"
                       name="renewalDate"
                       type="date"
                       value={form.renewalDate}
+                      aria-invalid={Boolean(fieldErrors.renewalDate)}
+                      aria-describedby={fieldErrors.renewalDate ? 'err-sub-renewal-date' : undefined}
                       onChange={(e) => {
                         setForm((p) => ({ ...p, renewalDate: e.target.value }));
                         clearFieldError('renewalDate');
                       }}
-                      className={`tabular-nums w-full rounded-md border py-2 pl-9 pr-3 text-sm text-[#141413] outline-none transition-colors focus:ring-1 ${
+                      className={`tabular-nums w-full rounded-md border py-2 pl-9 pr-3 text-sm text-[#141413] outline-none transition-colors duration-150 focus:ring-1 ${
                         fieldErrors.renewalDate ? inputErrorClass : inputNormalClass
                       }`}
                     />
                   </div>
                   {fieldErrors.renewalDate && (
-                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    <p id="err-sub-renewal-date" className="mt-1 text-xs font-medium text-[#BE123C]">
                       {fieldErrors.renewalDate}
                     </p>
                   )}
@@ -651,7 +681,7 @@ export function SubscriptionModal({
                   >
                     Automatic Renewal
                   </label>
-                  <p className="text-xs text-[#8A877F]">
+                  <p className="text-pretty text-xs text-[#65625B]">
                     Disable when manual procurement sign-off is required.
                   </p>
                 </div>
@@ -683,7 +713,7 @@ export function SubscriptionModal({
                   >
                     Procurement &amp; License Notes
                   </label>
-                  <span className="tabular-nums text-[11px] text-[#8A877F]">
+                  <span className="tabular-nums text-[11px] text-[#65625B]">
                     {form.notes.length}/500
                   </span>
                 </div>
@@ -692,6 +722,8 @@ export function SubscriptionModal({
                   name="notes"
                   rows={3}
                   value={form.notes}
+                  aria-invalid={Boolean(fieldErrors.notes)}
+                  aria-describedby={fieldErrors.notes ? 'err-sub-notes' : undefined}
                   onChange={(e) => {
                     setForm((p) => ({ ...p, notes: e.target.value }));
                     clearFieldError('notes');
@@ -702,7 +734,7 @@ export function SubscriptionModal({
                   }`}
                 />
                 {fieldErrors.notes && (
-                  <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                  <p id="err-sub-notes" className="mt-1 text-xs font-medium text-[#BE123C]">
                     {fieldErrors.notes}
                   </p>
                 )}
@@ -711,8 +743,8 @@ export function SubscriptionModal({
           </div>
 
           {/* Sticky Drawer Footer */}
-          <div className="flex items-center justify-end gap-2.5 border-t border-[#E6E4DD] bg-[#FAF9F6] px-6 py-4 sm:justify-between">
-            <span className="hidden text-xs text-[#8A877F] sm:inline">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#E6E4DD] bg-[#FAF9F6] px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:justify-between">
+            <span className="hidden text-xs text-[#65625B] sm:inline">
               Validated on client &amp; server
             </span>
             <div className="flex items-center gap-2.5">

@@ -82,6 +82,7 @@ export function SubscriptionTable({
 }: SubscriptionTableProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -90,8 +91,18 @@ export function SubscriptionTable({
         setMenuOpen(false);
       }
     };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuTriggerRef.current?.focus();
+      }
+    };
     window.addEventListener('mousedown', handleOutside);
-    return () => window.removeEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [menuOpen]);
 
   const statusTabs = [
@@ -130,10 +141,10 @@ export function SubscriptionTable({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onFiltersChange({ ...filters, status: tab.id })}
-                className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2.5 text-xs font-medium transition-colors sm:px-3 sm:py-3 ${
+                className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2.5 text-xs font-medium transition-colors duration-150 sm:px-3 sm:py-3 ${
                   active
                     ? 'text-[#141413]'
-                    : 'text-[#8A877F] hover:text-[#141413]'
+                    : 'text-[#65625B] hover:text-[#141413]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -164,7 +175,7 @@ export function SubscriptionTable({
                 className="inline-flex items-center gap-1 rounded border border-[#D5D2C9] bg-[#FAF9F6] px-2 py-1 text-[11px] font-medium text-[#141413] hover:bg-[#F2F1EC]"
               >
                 Category: {filters.category}
-                <X className="h-3 w-3 text-[#8A877F]" />
+                <X className="size-3 text-[#65625B]" />
               </button>
             )}
             {filters.urgency !== 'all' && (
@@ -185,14 +196,14 @@ export function SubscriptionTable({
       <div className="flex flex-col gap-3 border-b border-[#E6E4DD] bg-[#FAF9F6]/60 px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <div className="relative min-w-[210px] flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#8A877F]" />
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-2.5 size-3.5 text-[#65625B]" />
             <input
               type="search"
               aria-label="Search subscriptions"
               value={filters.q}
               onChange={(e) => onFiltersChange({ ...filters, q: e.target.value })}
               placeholder="Search software, vendor, owner..."
-              className="h-8 w-full rounded-md border border-[#D5D2C9] bg-white pl-8 pr-3 text-xs text-[#141413] placeholder-[#A8A29E] outline-none transition-colors focus:border-[#141413]"
+              className="h-8 w-full rounded-md border border-[#D5D2C9] bg-white pl-8 pr-3 text-xs text-[#141413] placeholder-[#6F6C65] outline-none transition-colors duration-150 focus:border-[#141413]"
             />
           </div>
 
@@ -239,7 +250,7 @@ export function SubscriptionTable({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
-          <span className="text-xs text-[#8A877F]">
+          <span className="text-xs text-[#65625B]">
             Showing{' '}
             <span className="tabular-nums font-semibold text-[#141413]">
               {subscriptions.length}
@@ -264,13 +275,14 @@ export function SubscriptionTable({
             {canReset && (
               <div className="relative" ref={menuRef}>
                 <button
+                  ref={menuTriggerRef}
                   type="button"
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                   onClick={() => setMenuOpen((prev) => !prev)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D5D2C9] bg-white px-2.5 text-xs font-medium text-[#141413] transition-colors hover:bg-[#F2F1EC]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D5D2C9] bg-white px-2.5 text-xs font-medium text-[#141413] transition-colors duration-150 hover:bg-[#F2F1EC]"
                 >
-                  <MoreHorizontal className="h-3.5 w-3.5 text-[#57554E]" />
+                  <MoreHorizontal aria-hidden="true" className="size-3.5 text-[#57554E]" />
                   Dataset
                 </button>
 
@@ -328,7 +340,7 @@ export function SubscriptionTable({
             viewBox="0 0 44 44"
             fill="none"
             aria-hidden="true"
-            className="text-[#8A877F]"
+            className="text-[#65625B]"
           >
             <rect
               x="4"
@@ -344,10 +356,10 @@ export function SubscriptionTable({
             <path d="M11 28H19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             <circle cx="31" cy="25" r="3.5" stroke="#0F766E" strokeWidth="1.5" />
           </svg>
-          <h3 className="mt-4 text-base font-semibold text-[#141413]">
+          <h3 className="text-balance mt-4 text-base font-semibold text-[#141413]">
             No software subscriptions recorded
           </h3>
-          <p className="mt-1.5 max-w-md text-sm leading-relaxed text-[#57554E]">
+          <p className="text-pretty mt-1.5 max-w-md text-sm leading-relaxed text-[#57554E]">
             Your persisted ledger is empty. Reloading the browser preserves this empty state until
             you add a subscription or restore the synthetic sample dataset.
           </p>
@@ -379,10 +391,10 @@ export function SubscriptionTable({
           <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#E6E4DD] bg-[#FAF9F6] text-[#57554E]">
             <FilterX className="h-5 w-5" />
           </div>
-          <h3 className="mt-3.5 text-sm font-semibold text-[#141413]">
+          <h3 className="text-balance mt-3.5 text-sm font-semibold text-[#141413]">
             No subscriptions match these filters
           </h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#57554E]">
+          <p className="text-pretty mt-1 max-w-sm text-xs leading-relaxed text-[#57554E]">
             Try clearing your search query, status tab, or category filter to view all records.
           </p>
           {hasActiveFilters && (
@@ -439,7 +451,7 @@ export function SubscriptionTable({
                               {sub.vendor}
                             </p>
                             {sub.notes && (
-                              <p className="mt-1 max-w-xs truncate text-[11.5px] text-[#8A877F]">
+                              <p className="mt-1 max-w-xs truncate text-[11.5px] text-[#65625B]">
                                 {sub.notes}
                               </p>
                             )}
@@ -459,7 +471,7 @@ export function SubscriptionTable({
                             {formatCountdownLabel(sub.daysUntilRenewal, sub.status)}
                           </span>
                           <span className="text-[#D5D2C9]">·</span>
-                          <span className="text-[#8A877F]">
+                          <span className="text-[#65625B]">
                             {sub.autoRenew ? 'Auto' : 'Manual'}
                           </span>
                         </div>
@@ -468,11 +480,11 @@ export function SubscriptionTable({
                       <td className="px-4 py-3.5 text-right align-top">
                         <div className="tabular-nums text-[13.5px] font-semibold text-[#141413]">
                           {formatCurrency(sub.cost, sub.currency)}
-                          <span className="text-xs font-normal text-[#8A877F]">
+                          <span className="text-xs font-normal text-[#65625B]">
                             {CYCLE_SHORT_MAP[sub.billingCycle]}
                           </span>
                         </div>
-                        <div className="tabular-nums mt-0.5 text-xs text-[#8A877F]">
+                        <div className="tabular-nums mt-0.5 text-xs text-[#65625B]">
                           {formatCurrency(sub.monthlyCostUsd, 'USD')}/mo eq.
                         </div>
                       </td>
@@ -481,7 +493,7 @@ export function SubscriptionTable({
                         <div className="text-[13px] font-medium text-[#141413]">
                           {sub.ownerName}
                         </div>
-                        <div className="mt-0.5 text-xs text-[#8A877F]">
+                        <div className="mt-0.5 text-xs text-[#65625B]">
                           <span className="tabular-nums font-medium text-[#57554E]">
                             {sub.seats}
                           </span>{' '}
@@ -572,11 +584,11 @@ export function SubscriptionTable({
                     <div className="shrink-0 text-right">
                       <div className="tabular-nums text-sm font-semibold text-[#141413]">
                         {formatCurrency(sub.cost, sub.currency)}
-                        <span className="text-xs font-normal text-[#8A877F]">
+                        <span className="text-xs font-normal text-[#65625B]">
                           {CYCLE_SHORT_MAP[sub.billingCycle]}
                         </span>
                       </div>
-                      <div className="tabular-nums text-[11px] text-[#8A877F]">
+                      <div className="tabular-nums text-[11px] text-[#65625B]">
                         {formatCurrency(sub.monthlyCostUsd, 'USD')}/mo eq.
                       </div>
                     </div>

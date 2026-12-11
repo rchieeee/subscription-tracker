@@ -5,7 +5,6 @@
 @layer base {
   html {
     color-scheme: light;
-    scroll-behavior: smooth;
   }
 
   body {
@@ -64,15 +63,15 @@
 }
 
 .animate-drawer-in {
-  animation: drawerSlideIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: drawerSlideIn 180ms ease-out;
 }
 
 .animate-dialog-in {
-  animation: dialogFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: dialogFadeIn 160ms ease-out;
 }
 
 .animate-toast-in {
-  animation: toastSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: toastSlideUp 200ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -80,8 +79,5 @@
   .animate-dialog-in,
   .animate-toast-in {
     animation: none !important;
-  }
-  html {
-    scroll-behavior: auto;
   }
 }
