@@ -80,6 +80,13 @@ export interface SubscriptionWithMetrics extends Subscription {
   urgency: RenewalUrgency;
 }
 
+export interface CategorySpendItem {
+  category: SubscriptionCategory;
+  monthlySpendUsd: number;
+  count: number;
+  sharePercent: number;
+}
+
 export interface DashboardSummary {
   totalCount: number;
   activeCount: number;
@@ -93,6 +100,7 @@ export interface DashboardSummary {
   dueWithin7DaysCount: number;
   dueWithin30DaysCount: number;
   renewing30DaysSpendUsd: number;
+  categoryBreakdown: CategorySpendItem[];
 }
 
 export type StorageEngine = 'supabase' | 'sqlite' | 'json';

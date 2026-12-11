@@ -1,13 +1,13 @@
 'use client';
 
-import { CalendarClock, Lock, RefreshCw, RotateCw } from 'lucide-react';
+import { Lock, RotateCw } from 'lucide-react';
 import {
   formatCountdownLabel,
   formatCurrency,
   formatDisplayDate,
 } from '@/lib/domain';
 import type { SubscriptionWithMetrics } from '@/lib/types';
-import { CYCLE_SHORT_MAP, URGENCY_BADGE_MAP } from './ui-helpers';
+import { CYCLE_SHORT_MAP, URGENCY_META } from './ui-helpers';
 
 interface RenewalRadarProps {
   items: SubscriptionWithMetrics[];
@@ -22,108 +22,104 @@ export function RenewalRadar({
   renewingId,
   onRenew,
 }: RenewalRadarProps) {
-  const radarItems = [...items]
-    .filter((item) => item.status === 'active' || item.status === 'trial')
-    .sort((a, b) => a.daysUntilRenewal - b.daysUntilRenewal || a.id - b.id)
-    .slice(0, 4);
-
-  if (radarItems.length === 0) {
-    return null;
-  }
-
   return (
     <section
-      aria-label="Upcoming renewals radar"
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+      aria-label="Upcoming renewals queue"
+      className="flex h-full flex-col rounded-lg border border-[#E6E4DD] bg-white"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-            <CalendarClock className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">Upcoming Renewals Radar</h2>
-            <p className="text-xs text-slate-500">
-              Next {radarItems.length} active or trial subscriptions approaching renewal
-            </p>
-          </div>
+      <div className="flex items-center justify-between border-b border-[#E6E4DD] px-5 py-3.5">
+        <div>
+          <h2 className="text-[13px] font-semibold text-[#141413]">
+            Upcoming Renewals Queue
+          </h2>
+          <p className="mt-0.5 text-xs text-[#8A877F]">
+            Next {items.length} active or trial contracts approaching billing
+          </p>
         </div>
-        <span className="text-xs font-medium text-slate-500">
-          Sorted by soonest renewal date
+        <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8A877F]">
+          Soonest first
         </span>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {radarItems.map((item) => {
-          const urgencyMeta = URGENCY_BADGE_MAP[item.urgency];
-          const isRenewing = renewingId === item.id;
-          const countdownText = formatCountdownLabel(item.daysUntilRenewal, item.status);
+      {items.length === 0 ? (
+        <div className="flex flex-1 items-center justify-center px-5 py-10 text-xs text-[#8A877F]">
+          No active or trial renewals queued.
+        </div>
+      ) : (
+        <div className="flex-1 divide-y divide-[#E6E4DD]">
+          {items.map((item) => {
+            const urgencyMeta = URGENCY_META[item.urgency];
+            const isRenewing = renewingId === item.id;
+            const countdownText = formatCountdownLabel(item.daysUntilRenewal, item.status);
 
-          return (
-            <div
-              key={item.id}
-              className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 transition-colors hover:border-slate-300 hover:bg-white"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900">{item.name}</p>
-                    <p className="truncate text-xs text-slate-500">{item.vendor}</p>
-                  </div>
+            return (
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#FAF9F6] sm:flex-nowrap"
+              >
+                <div className="flex min-w-0 flex-1 items-start gap-3">
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${urgencyMeta.className}`}
+                    aria-hidden="true"
+                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${urgencyMeta.dotColor}`}
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-[13.5px] font-semibold text-[#141413]">
+                        {item.name}
+                      </p>
+                      <span className="hidden rounded border border-[#E6E4DD] bg-[#FAF9F6] px-1.5 py-0.5 text-[10px] font-medium text-[#57554E] sm:inline-block">
+                        {item.autoRenew ? 'Auto' : 'Manual'}
+                      </span>
+                    </div>
+                    <p className="truncate text-xs text-[#8A877F]">
+                      {item.vendor} · {item.ownerName}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-4 sm:gap-5">
+                  <div className="text-right">
+                    <p className="tabular-nums text-xs font-medium text-[#141413]">
+                      {formatDisplayDate(item.renewalDate)}
+                    </p>
+                    <p className={`text-[11px] font-medium ${urgencyMeta.textColor}`}>
+                      {countdownText}
+                    </p>
+                  </div>
+
+                  <div className="w-24 text-right">
+                    <p className="tabular-nums text-[13.5px] font-semibold text-[#141413]">
+                      {formatCurrency(item.cost, item.currency)}
+                    </p>
+                    <p className="text-[11px] text-[#8A877F]">
+                      {CYCLE_SHORT_MAP[item.billingCycle]} · {item.seats} seats
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!canEdit || isRenewing}
+                    onClick={() => onRenew(item)}
+                    title={
+                      canEdit
+                        ? `Advance renewal date by 1 ${item.billingCycle} cycle`
+                        : 'Viewer role is read-only'
+                    }
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D5D2C9] bg-white px-2.5 text-xs font-medium text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#141413] hover:text-white disabled:cursor-not-allowed disabled:border-[#E6E4DD] disabled:bg-[#FAF9F6] disabled:text-[#A8A29E] disabled:hover:border-[#E6E4DD] disabled:hover:bg-[#FAF9F6] disabled:hover:text-[#A8A29E]"
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${urgencyMeta.dotClassName}`} />
-                    {urgencyMeta.label}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex items-baseline justify-between gap-2">
-                  <span className="tabular-nums text-base font-semibold text-slate-900">
-                    {formatCurrency(item.cost, item.currency)}
-                    <span className="text-xs font-normal text-slate-500">
-                      {CYCLE_SHORT_MAP[item.billingCycle]}
-                    </span>
-                  </span>
-                  <span className="text-xs font-medium text-slate-600">{countdownText}</span>
+                    {canEdit ? (
+                      <RotateCw className={`h-3 w-3 ${isRenewing ? 'animate-spin' : ''}`} />
+                    ) : (
+                      <Lock className="h-3 w-3" />
+                    )}
+                    {isRenewing ? 'Renewing' : 'Renew'}
+                  </button>
                 </div>
               </div>
-
-              <div className="mt-3 flex items-center justify-between border-t border-slate-200/80 pt-2.5 text-xs">
-                <div className="flex items-center gap-1.5 text-slate-600">
-                  <span className="font-medium text-slate-700">
-                    {formatDisplayDate(item.renewalDate)}
-                  </span>
-                  <span className="text-slate-300">·</span>
-                  <span className="inline-flex items-center gap-1">
-                    <RefreshCw className="h-3 w-3 text-slate-400" />
-                    {item.autoRenew ? 'Auto' : 'Manual'}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={!canEdit || isRenewing}
-                  onClick={() => onRenew(item)}
-                  title={
-                    canEdit
-                      ? `Advance renewal date by 1 ${item.billingCycle} cycle`
-                      : 'Viewer role is read-only'
-                  }
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-indigo-600 transition-colors hover:bg-indigo-50 disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent"
-                >
-                  {canEdit ? (
-                    <RotateCw className={`h-3 w-3 ${isRenewing ? 'animate-spin' : ''}`} />
-                  ) : (
-                    <Lock className="h-3 w-3" />
-                  )}
-                  {isRenewing ? 'Renewing...' : 'Renew'}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

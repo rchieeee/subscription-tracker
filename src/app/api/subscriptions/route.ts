@@ -86,10 +86,15 @@ export async function GET(request: Request): Promise<NextResponse> {
     });
 
     const sorted = sortSubscriptions(filtered, sortBy);
+    const upcomingRenewals = [...allEnriched]
+      .filter((item) => item.status === 'active' || item.status === 'trial')
+      .sort((a, b) => a.daysUntilRenewal - b.daysUntilRenewal || a.id - b.id)
+      .slice(0, 4);
     const seeded = await repo.isSeeded();
 
     return NextResponse.json({
       subscriptions: sorted,
+      upcomingRenewals,
       summary,
       meta: {
         storage: repo.engine,

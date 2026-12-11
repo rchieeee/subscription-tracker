@@ -3,9 +3,11 @@
 import { AlertCircle, Calendar, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  calculateNormalizedSpend,
   classifyUrgency,
   diffDaysIso,
   formatCountdownLabel,
+  formatCurrency,
   getTodayIsoDate,
 } from '@/lib/domain';
 import {
@@ -24,7 +26,7 @@ import {
   isValidCalendarDate,
   subscriptionCreateSchema,
 } from '@/lib/validation';
-import { CYCLE_LABEL_MAP, STATUS_BADGE_MAP, URGENCY_BADGE_MAP } from './ui-helpers';
+import { CYCLE_LABEL_MAP, STATUS_META, URGENCY_META } from './ui-helpers';
 
 interface SubscriptionModalProps {
   open: boolean;
@@ -127,6 +129,15 @@ export function SubscriptionModal({
   const previewUrgency =
     previewDays !== null ? classifyUrgency(previewDays, form.status) : null;
 
+  const numericCostPreview = Number(form.costInput);
+  const showCostPreview =
+    form.costInput.trim() !== '' &&
+    Number.isFinite(numericCostPreview) &&
+    numericCostPreview >= 0;
+  const normalizedPreview = showCostPreview
+    ? calculateNormalizedSpend(numericCostPreview, form.billingCycle)
+    : null;
+
   function clearFieldError(fieldName: string) {
     if (fieldErrors[fieldName]) {
       setFieldErrors((prev) => {
@@ -205,415 +216,528 @@ export function SubscriptionModal({
     }
   }
 
+  const inputBaseClass =
+    'mt-1.5 w-full rounded-md border px-3 py-2 text-sm text-[#141413] placeholder-[#A8A29E] outline-none transition-colors focus:ring-1';
+  const inputNormalClass =
+    'border-[#D5D2C9] bg-white focus:border-[#141413] focus:ring-[#141413]';
+  const inputErrorClass =
+    'border-[#BE123C] bg-[#FFF1F2]/50 focus:border-[#BE123C] focus:ring-[#BE123C]';
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[#141413]/35 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="subscription-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) {
+          onClose();
+        }
+      }}
     >
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+      <div className="animate-drawer-in flex h-full w-full max-w-[540px] flex-col border-l border-[#E6E4DD] bg-white shadow-2xl">
+        {/* Sticky Drawer Header */}
+        <div className="flex items-start justify-between border-b border-[#E6E4DD] px-6 py-4">
           <div>
-            <h2 id="subscription-modal-title" className="text-lg font-semibold text-slate-900">
-              {isEditMode ? `Edit Subscription — ${editing?.name}` : 'Record New Subscription'}
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              All inputs are validated on both client and server before persisting.
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8A877F]">
+              {isEditMode ? 'Update Contract' : 'New Ledger Entry'}
             </p>
+            <h2
+              id="subscription-modal-title"
+              className="mt-0.5 text-lg font-semibold text-[#141413]"
+            >
+              {isEditMode ? editing?.name : 'Record Software Subscription'}
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
+            aria-label="Close drawer"
+            className="rounded-md p-1.5 text-[#8A877F] transition-colors hover:bg-[#F2F1EC] hover:text-[#141413] disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-5 px-6 py-5">
-          {serverError && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-              <span>{serverError}</span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="sub-name" className="block text-xs font-semibold text-slate-700">
-                Software Name <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="sub-name"
-                name="name"
-                type="text"
-                value={form.name}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, name: e.target.value }));
-                  clearFieldError('name');
-                }}
-                placeholder="e.g. Sentry Business"
-                className={`mt-1.5 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                  fieldErrors.name
-                    ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                    : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
-                }`}
-              />
-              {fieldErrors.name && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.name}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="sub-vendor" className="block text-xs font-semibold text-slate-700">
-                Vendor <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="sub-vendor"
-                name="vendor"
-                type="text"
-                value={form.vendor}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, vendor: e.target.value }));
-                  clearFieldError('vendor');
-                }}
-                placeholder="e.g. Functional Software Inc."
-                className={`mt-1.5 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                  fieldErrors.vendor
-                    ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                    : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
-                }`}
-              />
-              {fieldErrors.vendor && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.vendor}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="sub-category" className="block text-xs font-semibold text-slate-700">
-                Category <span className="text-rose-500">*</span>
-              </label>
-              <select
-                id="sub-category"
-                name="category"
-                value={form.category}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, category: e.target.value as SubscriptionCategory }));
-                  clearFieldError('category');
-                }}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        {/* Scrollable Form Body */}
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex flex-1 flex-col overflow-hidden"
+        >
+          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+            {serverError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-md border border-[#FECDD3] bg-[#FFF1F2] px-3.5 py-3 text-sm text-[#9F1239]"
               >
-                {SUBSCRIPTION_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-              {fieldErrors.category && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.category}</p>
-              )}
-            </div>
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#BE123C]" />
+                <span>{serverError}</span>
+              </div>
+            )}
 
-            <div>
-              <label htmlFor="sub-cycle" className="block text-xs font-semibold text-slate-700">
-                Billing Cycle <span className="text-rose-500">*</span>
-              </label>
-              <select
-                id="sub-cycle"
-                name="billingCycle"
-                value={form.billingCycle}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, billingCycle: e.target.value as BillingCycle }));
-                  clearFieldError('billingCycle');
-                }}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              >
-                {BILLING_CYCLES.map((cycle) => (
-                  <option key={cycle} value={cycle}>
-                    {CYCLE_LABEL_MAP[cycle]}
-                  </option>
-                ))}
-              </select>
-              {fieldErrors.billingCycle && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
-                  {fieldErrors.billingCycle}
-                </p>
-              )}
-            </div>
+            {/* Section 1: Software & Ownership */}
+            <fieldset className="space-y-4">
+              <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#57554E]">
+                01 · Software &amp; Ownership
+              </legend>
 
-            <div>
-              <label htmlFor="sub-cost" className="block text-xs font-semibold text-slate-700">
-                Billing Cost <span className="text-rose-500">*</span>
-              </label>
-              <div className="mt-1.5 flex gap-2">
-                <select
-                  id="sub-currency"
-                  name="currency"
-                  aria-label="Currency"
-                  value={form.currency}
-                  onChange={(e) => {
-                    setForm((p) => ({ ...p, currency: e.target.value as Currency }));
-                    clearFieldError('currency');
-                  }}
-                  className="w-24 shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="sub-name"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Software Name <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <input
+                    id="sub-name"
+                    name="name"
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, name: e.target.value }));
+                      clearFieldError('name');
+                    }}
+                    placeholder="e.g. Sentry Business"
+                    className={`${inputBaseClass} ${
+                      fieldErrors.name ? inputErrorClass : inputNormalClass
+                    }`}
+                  />
+                  {fieldErrors.name && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sub-vendor"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Vendor <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <input
+                    id="sub-vendor"
+                    name="vendor"
+                    type="text"
+                    value={form.vendor}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, vendor: e.target.value }));
+                      clearFieldError('vendor');
+                    }}
+                    placeholder="e.g. Functional Software Inc."
+                    className={`${inputBaseClass} ${
+                      fieldErrors.vendor ? inputErrorClass : inputNormalClass
+                    }`}
+                  />
+                  {fieldErrors.vendor && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.vendor}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sub-category"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Category <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <select
+                    id="sub-category"
+                    name="category"
+                    value={form.category}
+                    onChange={(e) => {
+                      setForm((p) => ({
+                        ...p,
+                        category: e.target.value as SubscriptionCategory,
+                      }));
+                      clearFieldError('category');
+                    }}
+                    className={`${inputBaseClass} ${inputNormalClass}`}
+                  >
+                    {SUBSCRIPTION_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.category && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.category}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sub-status"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Status <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <select
+                    id="sub-status"
+                    name="status"
+                    value={form.status}
+                    onChange={(e) => {
+                      setForm((p) => ({
+                        ...p,
+                        status: e.target.value as SubscriptionStatus,
+                      }));
+                      clearFieldError('status');
+                    }}
+                    className={`${inputBaseClass} ${inputNormalClass}`}
+                  >
+                    {SUBSCRIPTION_STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {STATUS_META[st].label}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.status && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.status}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sub-department"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Department <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <input
+                    id="sub-department"
+                    name="department"
+                    type="text"
+                    value={form.department}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, department: e.target.value }));
+                      clearFieldError('department');
+                    }}
+                    placeholder="e.g. Platform Engineering"
+                    className={`${inputBaseClass} ${
+                      fieldErrors.department ? inputErrorClass : inputNormalClass
+                    }`}
+                  />
+                  {fieldErrors.department && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.department}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sub-owner"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Internal Owner <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <input
+                    id="sub-owner"
+                    name="ownerName"
+                    type="text"
+                    value={form.ownerName}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, ownerName: e.target.value }));
+                      clearFieldError('ownerName');
+                    }}
+                    placeholder="e.g. Nadia Chen"
+                    className={`${inputBaseClass} ${
+                      fieldErrors.ownerName ? inputErrorClass : inputNormalClass
+                    }`}
+                  />
+                  {fieldErrors.ownerName && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.ownerName}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </fieldset>
+
+            <div className="border-t border-[#E6E4DD]" />
+
+            {/* Section 2: Billing & Renewal Terms */}
+            <fieldset className="space-y-4">
+              <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#57554E]">
+                02 · Billing &amp; Renewal Terms
+              </legend>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="sub-cost"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Billing Cost <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <div className="mt-1.5 flex gap-2">
+                    <select
+                      id="sub-currency"
+                      name="currency"
+                      aria-label="Currency"
+                      value={form.currency}
+                      onChange={(e) => {
+                        setForm((p) => ({ ...p, currency: e.target.value as Currency }));
+                        clearFieldError('currency');
+                      }}
+                      className="w-20 shrink-0 rounded-md border border-[#D5D2C9] bg-[#FAF9F6] px-2 py-2 text-sm font-medium text-[#141413] outline-none focus:border-[#141413] focus:ring-1 focus:ring-[#141413]"
+                    >
+                      {CURRENCIES.map((cur) => (
+                        <option key={cur} value={cur}>
+                          {cur}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      id="sub-cost"
+                      name="cost"
+                      type="number"
+                      step="0.01"
+                      value={form.costInput}
+                      onChange={(e) => {
+                        setForm((p) => ({ ...p, costInput: e.target.value }));
+                        clearFieldError('cost');
+                      }}
+                      placeholder="0.00"
+                      className={`tabular-nums w-full rounded-md border px-3 py-2 text-sm text-[#141413] placeholder-[#A8A29E] outline-none transition-colors focus:ring-1 ${
+                        fieldErrors.cost ? inputErrorClass : inputNormalClass
+                      }`}
+                    />
+                  </div>
+                  {fieldErrors.cost && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.cost}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sub-cycle"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Billing Cycle <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <select
+                    id="sub-cycle"
+                    name="billingCycle"
+                    value={form.billingCycle}
+                    onChange={(e) => {
+                      setForm((p) => ({
+                        ...p,
+                        billingCycle: e.target.value as BillingCycle,
+                      }));
+                      clearFieldError('billingCycle');
+                    }}
+                    className={`${inputBaseClass} ${inputNormalClass}`}
+                  >
+                    {BILLING_CYCLES.map((cycle) => (
+                      <option key={cycle} value={cycle}>
+                        {CYCLE_LABEL_MAP[cycle]}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.billingCycle && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.billingCycle}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sub-seats"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Licensed Seats <span className="text-[#BE123C]">*</span>
+                  </label>
+                  <input
+                    id="sub-seats"
+                    name="seats"
+                    type="number"
+                    step="1"
+                    value={form.seatsInput}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, seatsInput: e.target.value }));
+                      clearFieldError('seats');
+                    }}
+                    placeholder="10"
+                    className={`tabular-nums ${inputBaseClass} ${
+                      fieldErrors.seats ? inputErrorClass : inputNormalClass
+                    }`}
+                  />
+                  {fieldErrors.seats && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.seats}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="sub-renewal-date"
+                      className="block text-xs font-medium text-[#141413]"
+                    >
+                      Renewal Date <span className="text-[#BE123C]">*</span>
+                    </label>
+                    {previewDays !== null && previewUrgency && (
+                      <span
+                        className={`text-[11px] font-medium ${URGENCY_META[previewUrgency].textColor}`}
+                      >
+                        {formatCountdownLabel(previewDays, form.status)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative mt-1.5">
+                    <Calendar className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8A877F]" />
+                    <input
+                      id="sub-renewal-date"
+                      name="renewalDate"
+                      type="date"
+                      value={form.renewalDate}
+                      onChange={(e) => {
+                        setForm((p) => ({ ...p, renewalDate: e.target.value }));
+                        clearFieldError('renewalDate');
+                      }}
+                      className={`tabular-nums w-full rounded-md border py-2 pl-9 pr-3 text-sm text-[#141413] outline-none transition-colors focus:ring-1 ${
+                        fieldErrors.renewalDate ? inputErrorClass : inputNormalClass
+                      }`}
+                    />
+                  </div>
+                  {fieldErrors.renewalDate && (
+                    <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                      {fieldErrors.renewalDate}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {normalizedPreview && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5 text-xs">
+                  <span className="text-[#57554E]">Normalized Run Rate</span>
+                  <div className="tabular-nums font-medium text-[#141413]">
+                    {formatCurrency(normalizedPreview.monthly, form.currency)}/mo
+                    <span className="mx-2 text-[#D5D2C9]">·</span>
+                    {formatCurrency(normalizedPreview.annual, form.currency)}/yr
+                  </div>
+                </div>
+              )}
+            </fieldset>
+
+            <div className="border-t border-[#E6E4DD]" />
+
+            {/* Section 3: Automation & Notes */}
+            <fieldset className="space-y-4">
+              <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#57554E]">
+                03 · Renewal Automation &amp; Notes
+              </legend>
+
+              <div className="flex items-center justify-between rounded-md border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-3">
+                <div>
+                  <label
+                    htmlFor="sub-auto-renew"
+                    className="text-sm font-medium text-[#141413]"
+                  >
+                    Automatic Renewal
+                  </label>
+                  <p className="text-xs text-[#8A877F]">
+                    Disable when manual procurement sign-off is required.
+                  </p>
+                </div>
+                <button
+                  id="sub-auto-renew"
+                  type="button"
+                  role="switch"
+                  aria-checked={form.autoRenew}
+                  onClick={() =>
+                    setForm((p) => ({ ...p, autoRenew: !p.autoRenew }))
+                  }
+                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                    form.autoRenew ? 'bg-[#0F766E]' : 'bg-[#D5D2C9]'
+                  }`}
                 >
-                  {CURRENCIES.map((cur) => (
-                    <option key={cur} value={cur}>
-                      {cur}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  id="sub-cost"
-                  name="cost"
-                  type="number"
-                  step="0.01"
-                  value={form.costInput}
+                  <span
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform ${
+                      form.autoRenew ? 'translate-x-4' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="sub-notes"
+                    className="block text-xs font-medium text-[#141413]"
+                  >
+                    Procurement &amp; License Notes
+                  </label>
+                  <span className="tabular-nums text-[11px] text-[#8A877F]">
+                    {form.notes.length}/500
+                  </span>
+                </div>
+                <textarea
+                  id="sub-notes"
+                  name="notes"
+                  rows={3}
+                  value={form.notes}
                   onChange={(e) => {
-                    setForm((p) => ({ ...p, costInput: e.target.value }));
-                    clearFieldError('cost');
+                    setForm((p) => ({ ...p, notes: e.target.value }));
+                    clearFieldError('notes');
                   }}
-                  placeholder="0.00"
-                  className={`tabular-nums w-full rounded-lg border px-3 py-2 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                    fieldErrors.cost
-                      ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                      : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
+                  placeholder="Optional tier details, seat policy, or contract notes..."
+                  className={`${inputBaseClass} ${
+                    fieldErrors.notes ? inputErrorClass : inputNormalClass
                   }`}
                 />
-              </div>
-              {fieldErrors.cost && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.cost}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="sub-seats" className="block text-xs font-semibold text-slate-700">
-                Licensed Seats <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="sub-seats"
-                name="seats"
-                type="number"
-                step="1"
-                value={form.seatsInput}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, seatsInput: e.target.value }));
-                  clearFieldError('seats');
-                }}
-                placeholder="10"
-                className={`tabular-nums mt-1.5 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                  fieldErrors.seats
-                    ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                    : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
-                }`}
-              />
-              {fieldErrors.seats && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.seats}</p>
-              )}
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="sub-renewal-date"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Renewal Date <span className="text-rose-500">*</span>
-                </label>
-                {previewDays !== null && previewUrgency && (
-                  <span
-                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${URGENCY_BADGE_MAP[previewUrgency].className}`}
-                  >
-                    {formatCountdownLabel(previewDays, form.status)}
-                  </span>
+                {fieldErrors.notes && (
+                  <p className="mt-1 text-xs font-medium text-[#BE123C]">
+                    {fieldErrors.notes}
+                  </p>
                 )}
               </div>
-              <div className="relative mt-1.5">
-                <Calendar className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                <input
-                  id="sub-renewal-date"
-                  name="renewalDate"
-                  type="date"
-                  value={form.renewalDate}
-                  onChange={(e) => {
-                    setForm((p) => ({ ...p, renewalDate: e.target.value }));
-                    clearFieldError('renewalDate');
-                  }}
-                  className={`tabular-nums w-full rounded-lg border py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                    fieldErrors.renewalDate
-                      ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                      : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
-                  }`}
-                />
-              </div>
-              {fieldErrors.renewalDate && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
-                  {fieldErrors.renewalDate}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="sub-status" className="block text-xs font-semibold text-slate-700">
-                Status <span className="text-rose-500">*</span>
-              </label>
-              <select
-                id="sub-status"
-                name="status"
-                value={form.status}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, status: e.target.value as SubscriptionStatus }));
-                  clearFieldError('status');
-                }}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              >
-                {SUBSCRIPTION_STATUSES.map((st) => (
-                  <option key={st} value={st}>
-                    {STATUS_BADGE_MAP[st].label}
-                  </option>
-                ))}
-              </select>
-              {fieldErrors.status && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.status}</p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="sub-department"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                Department <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="sub-department"
-                name="department"
-                type="text"
-                value={form.department}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, department: e.target.value }));
-                  clearFieldError('department');
-                }}
-                placeholder="e.g. Platform Engineering"
-                className={`mt-1.5 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                  fieldErrors.department
-                    ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                    : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
-                }`}
-              />
-              {fieldErrors.department && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
-                  {fieldErrors.department}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="sub-owner" className="block text-xs font-semibold text-slate-700">
-                Internal Owner <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="sub-owner"
-                name="ownerName"
-                type="text"
-                value={form.ownerName}
-                onChange={(e) => {
-                  setForm((p) => ({ ...p, ownerName: e.target.value }));
-                  clearFieldError('ownerName');
-                }}
-                placeholder="e.g. Nadia Chen"
-                className={`mt-1.5 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                  fieldErrors.ownerName
-                    ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                    : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
-                }`}
-              />
-              {fieldErrors.ownerName && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
-                  {fieldErrors.ownerName}
-                </p>
-              )}
-            </div>
+            </fieldset>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-            <div>
-              <label
-                htmlFor="sub-auto-renew"
-                className="text-sm font-medium text-slate-800"
+          {/* Sticky Drawer Footer */}
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#E6E4DD] bg-[#FAF9F6] px-6 py-4 sm:justify-between">
+            <span className="hidden text-xs text-[#8A877F] sm:inline">
+              Validated on client &amp; server
+            </span>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={submitting}
+                className="whitespace-nowrap rounded-md border border-[#D5D2C9] bg-white px-4 py-2 text-sm font-medium text-[#141413] transition-colors hover:bg-[#F2F1EC] disabled:opacity-50"
               >
-                Automatic Renewal Enabled
-              </label>
-              <p className="text-xs text-slate-500">
-                Turn off if manual procurement sign-off is required before renewal.
-              </p>
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="whitespace-nowrap rounded-md bg-[#141413] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#292825] disabled:opacity-60"
+              >
+                {submitting
+                  ? isEditMode
+                    ? 'Saving...'
+                    : 'Recording...'
+                  : isEditMode
+                    ? 'Save Changes'
+                    : 'Save Subscription'}
+              </button>
             </div>
-            <input
-              id="sub-auto-renew"
-              name="autoRenew"
-              type="checkbox"
-              checked={form.autoRenew}
-              onChange={(e) => setForm((p) => ({ ...p, autoRenew: e.target.checked }))}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="sub-notes" className="block text-xs font-semibold text-slate-700">
-                Procurement / License Notes
-              </label>
-              <span className="text-[11px] text-slate-400">{form.notes.length}/500</span>
-            </div>
-            <textarea
-              id="sub-notes"
-              name="notes"
-              rows={2}
-              value={form.notes}
-              onChange={(e) => {
-                setForm((p) => ({ ...p, notes: e.target.value }));
-                clearFieldError('notes');
-              }}
-              placeholder="Optional license tier notes, contract references, or renewal reminders..."
-              className={`mt-1.5 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 outline-none transition-shadow focus:ring-2 ${
-                fieldErrors.notes
-                  ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200'
-                  : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-100'
-              }`}
-            />
-            {fieldErrors.notes && (
-              <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.notes}</p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {submitting
-                ? isEditMode
-                  ? 'Saving...'
-                  : 'Recording...'
-                : isEditMode
-                  ? 'Save Changes'
-                  : 'Save Subscription'}
-            </button>
           </div>
         </form>
       </div>

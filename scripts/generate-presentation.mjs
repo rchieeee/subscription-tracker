@@ -7,40 +7,41 @@ const SCREENSHOT_DIR = path.join(ROOT_DIR, 'docs', 'screenshots');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'deliverables', 'FS-023-SubLedger-Presentation.pptx');
 
 const COLORS = {
-  navy: '0F172A',
-  slateDark: '1E293B',
-  slateText: '334155',
-  muted: '64748B',
-  border: 'CBD5E1',
-  borderLight: 'E2E8F0',
-  bgLight: 'F8FAFC',
+  obsidian: '141413',
+  obsidianSoft: '292825',
+  inkSecondary: '57554E',
+  muted: '8A877F',
+  border: 'D5D2C9',
+  borderLight: 'E6E4DD',
+  alabaster: 'F7F6F3',
+  warmStone: 'FAF9F6',
   white: 'FFFFFF',
-  indigo: '4F46E5',
-  indigoLight: 'EEF2FF',
-  indigoSoft: 'C7D2FE',
-  emerald: '059669',
+  pine: '0F766E',
+  pineLight: 'F0FDFA',
+  pineBorder: '99F6E4',
+  emerald: '047857',
   emeraldLight: 'ECFDF5',
-  amber: 'D97706',
-  amberLight: 'FFFBEB',
-  rose: 'E11D48',
+  amber: 'B45309',
+  amberLight: 'FEFCE8',
+  rose: 'BE123C',
   roseLight: 'FFF1F2',
-  sky: '0284C7',
-  skyLight: 'F0F9FF',
+  steel: '1D4ED8',
+  steelLight: 'EFF6FF',
 };
 
 const FONT_HEAD = 'Segoe UI';
 const FONT_BODY = 'Segoe UI';
 
 function addSlideHeader(slide, kicker, title, slideNumber) {
-  slide.background = { color: COLORS.bgLight };
+  slide.background = { color: COLORS.alabaster };
 
   slide.addShape('rect', {
     x: 0,
     y: 0,
     w: 13.333,
     h: 0.08,
-    fill: { color: COLORS.indigo },
-    line: { color: COLORS.indigo, width: 0 },
+    fill: { color: COLORS.obsidian },
+    line: { color: COLORS.obsidian, width: 0 },
   });
 
   slide.addText(kicker.toUpperCase(), {
@@ -51,7 +52,7 @@ function addSlideHeader(slide, kicker, title, slideNumber) {
     fontFace: FONT_HEAD,
     fontSize: 10,
     bold: true,
-    color: COLORS.indigo,
+    color: COLORS.pine,
     charSpacing: 1.5,
   });
 
@@ -63,7 +64,7 @@ function addSlideHeader(slide, kicker, title, slideNumber) {
     fontFace: FONT_HEAD,
     fontSize: 24,
     bold: true,
-    color: COLORS.navy,
+    color: COLORS.obsidian,
   });
 
   slide.addShape('line', {
@@ -74,7 +75,6 @@ function addSlideHeader(slide, kicker, title, slideNumber) {
     line: { color: COLORS.borderLight, width: 1 },
   });
 
-  // Footer
   slide.addText('Creare Mind Assessment FS-023  ·  SubLedger (Veltro Labs Simulated Prototype)', {
     x: 0.65,
     y: 7.08,
@@ -104,7 +104,7 @@ function addCard(slide, x, y, w, h, opts = {}) {
     y,
     w,
     h,
-    rectRadius: 0.08,
+    rectRadius: 0.06,
     fill: { color: opts.fill || COLORS.white },
     line: { color: opts.border || COLORS.borderLight, width: opts.borderWidth ?? 1 },
   });
@@ -136,62 +136,52 @@ async function generatePresentation() {
   // =========================================================================
   {
     const s = pptx.addSlide();
-    s.background = { color: COLORS.navy };
+    s.background = { color: COLORS.obsidian };
 
-    // Accent strip
     s.addShape('rect', {
       x: 0,
       y: 0,
-      w: 0.22,
+      w: 0.2,
       h: 7.5,
-      fill: { color: COLORS.indigo },
-      line: { color: COLORS.indigo, width: 0 },
+      fill: { color: COLORS.pine },
+      line: { color: COLORS.pine, width: 0 },
     });
 
-    // Badge pill
     s.addShape('roundRect', {
       x: 0.9,
       y: 1.15,
-      w: 4.1,
+      w: 4.15,
       h: 0.4,
-      rectRadius: 0.12,
-      fill: { color: COLORS.slateDark },
-      line: { color: COLORS.indigo, width: 1 },
+      rectRadius: 0.08,
+      fill: { color: COLORS.obsidianSoft },
+      line: { color: COLORS.pine, width: 1 },
     });
     s.addText('CREARE MIND ASSESSMENT  ·  FS-023', {
       x: 0.9,
       y: 1.2,
-      w: 4.1,
+      w: 4.15,
       h: 0.3,
       align: 'center',
       fontFace: FONT_HEAD,
       fontSize: 10.5,
       bold: true,
-      color: COLORS.indigoSoft,
+      color: COLORS.pineBorder,
       charSpacing: 1.2,
     });
 
-    // Brand mark + Title
+    // Geometric Ledger Logo Mark
     s.addShape('roundRect', {
       x: 0.9,
       y: 1.9,
       w: 0.72,
       h: 0.72,
-      rectRadius: 0.14,
-      fill: { color: COLORS.indigo },
-      line: { color: COLORS.indigo, width: 0 },
+      rectRadius: 0.12,
+      fill: { color: COLORS.obsidianSoft },
+      line: { color: '3F3F3C', width: 1 },
     });
-    s.addText('SL', {
-      x: 0.9,
-      y: 2.02,
-      w: 0.72,
-      h: 0.48,
-      align: 'center',
-      fontFace: FONT_HEAD,
-      fontSize: 22,
-      bold: true,
-      color: COLORS.white,
-    });
+    s.addShape('rect', { x: 1.07, y: 2.09, w: 0.38, h: 0.07, fill: { color: COLORS.white }, line: { color: COLORS.white, width: 0 } });
+    s.addShape('rect', { x: 1.07, y: 2.23, w: 0.26, h: 0.07, fill: { color: COLORS.white }, line: { color: COLORS.white, width: 0 } });
+    s.addShape('rect', { x: 1.07, y: 2.37, w: 0.32, h: 0.07, fill: { color: '14B8A6' }, line: { color: '14B8A6', width: 0 } });
 
     s.addText('SubLedger', {
       x: 1.82,
@@ -211,11 +201,11 @@ async function generatePresentation() {
       h: 0.6,
       fontFace: FONT_HEAD,
       fontSize: 24,
-      color: COLORS.indigoSoft,
+      color: COLORS.pineBorder,
     });
 
     s.addText(
-      'Standalone fullstack prototype for fictional client Veltro Labs — combining a responsive Next.js dashboard, dual-side Zod validation, server-enforced RBAC, and persistent SQLite / Supabase storage.',
+      'Standalone fullstack prototype for fictional client Veltro Labs — engineered with a Swiss financial ledger UI, dual-side Zod validation, server-enforced HMAC RBAC, and persistent SQLite / Supabase storage.',
       {
         x: 0.9,
         y: 3.5,
@@ -223,12 +213,11 @@ async function generatePresentation() {
         h: 0.85,
         fontFace: FONT_BODY,
         fontSize: 14.5,
-        color: 'CBD5E1',
+        color: 'D6D3CD',
         lineSpacingMultiple: 1.25,
       }
     );
 
-    // Bottom highlight tiles
     const tiles = [
       { label: 'STACK', val: 'Next.js 15 · React 19 · TS' },
       { label: 'VALIDATION', val: 'Shared Zod (Client + API)' },
@@ -238,8 +227,8 @@ async function generatePresentation() {
     tiles.forEach((t, idx) => {
       const tx = 0.9 + idx * 2.95;
       addCard(s, tx, 5.15, 2.75, 1.1, {
-        fill: COLORS.slateDark,
-        border: '334155',
+        fill: COLORS.obsidianSoft,
+        border: '3F3F3C',
       });
       s.addText(t.label, {
         x: tx + 0.2,
@@ -249,7 +238,7 @@ async function generatePresentation() {
         fontFace: FONT_HEAD,
         fontSize: 9.5,
         bold: true,
-        color: COLORS.indigoSoft,
+        color: COLORS.pineBorder,
         charSpacing: 1.1,
       });
       s.addText(t.val, {
@@ -271,7 +260,7 @@ async function generatePresentation() {
       h: 0.3,
       fontFace: FONT_BODY,
       fontSize: 10.5,
-      color: '94A3B8',
+      color: 'A8A29E',
     });
   }
 
@@ -282,7 +271,6 @@ async function generatePresentation() {
     const s = pptx.addSlide();
     addSlideHeader(s, 'Context & Requirements', 'Problem Brief & Fictional Scenario: Veltro Labs', 2);
 
-    // Left Card: Scenario
     addCard(s, 0.65, 1.35, 5.8, 5.35);
     s.addText('Fictional Client Scenario', {
       x: 0.95,
@@ -292,10 +280,10 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 16,
       bold: true,
-      color: COLORS.navy,
+      color: COLORS.obsidian,
     });
     s.addText(
-      'Veltro Labs is an independent fictional software studio managing 8–15 recurring SaaS tools across Engineering, Design, Infrastructure, Security, and Operations. Previously tracked in ad-hoc spreadsheets, upcoming renewals and seat counts lacked a single source of truth.',
+      'Veltro Labs is an independent fictional software studio managing recurring SaaS tools across Engineering, Design, Infrastructure, Security, and Operations. Without a unified renewal ledger, upcoming contracts and seat counts lacked visibility and governance.',
       {
         x: 0.95,
         y: 2.05,
@@ -303,12 +291,12 @@ async function generatePresentation() {
         h: 1.2,
         fontFace: FONT_BODY,
         fontSize: 12.5,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
         lineSpacingMultiple: 1.25,
       }
     );
 
-    addCard(s, 0.95, 3.45, 5.2, 1.4, { fill: COLORS.indigoLight, border: COLORS.indigoSoft });
+    addCard(s, 0.95, 3.45, 5.2, 1.4, { fill: COLORS.pineLight, border: COLORS.pineBorder });
     s.addText('Core Business Objective', {
       x: 1.15,
       y: 3.6,
@@ -317,10 +305,10 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 12.5,
       bold: true,
-      color: COLORS.indigo,
+      color: COLORS.pine,
     });
     s.addText(
-      'Record software subscriptions and renewal dates in a narrow, reliable end-to-end application with normalized recurring spend, renewal urgency alerts, and role-safe mutations.',
+      'Record software subscriptions and renewal dates in a narrow, reliable end-to-end application with normalized recurring spend, category attribution, renewal urgency alerts, and role-safe mutations.',
       {
         x: 1.15,
         y: 3.92,
@@ -328,7 +316,7 @@ async function generatePresentation() {
         h: 0.8,
         fontFace: FONT_BODY,
         fontSize: 11.5,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
         lineSpacingMultiple: 1.2,
       }
     );
@@ -353,12 +341,11 @@ async function generatePresentation() {
         h: 0.75,
         fontFace: FONT_BODY,
         fontSize: 11.5,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
         lineSpacingMultiple: 1.2,
       }
     );
 
-    // Right Card: Mandatory Requirements Checklist
     addCard(s, 6.75, 1.35, 5.93, 5.35);
     s.addText('FS-023 Mandatory Requirements Mapped', {
       x: 7.05,
@@ -368,14 +355,14 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 16,
       bold: true,
-      color: COLORS.navy,
+      color: COLORS.obsidian,
     });
 
     const reqs = [
-      ['Usable End-to-End Screen', 'Responsive KPI dashboard, Renewal Radar, searchable table, modal CRUD, and CSV export.'],
+      ['Usable End-to-End Screen', 'Unified KPI strip, Upcoming Renewals Queue, Category Spend bars, Status Tabs, and Slide-Over Drawer.'],
       ['Core Business Operation', 'Normalized USD monthly/annual spend, urgency tiers, and EOM-safe one-click cycle renewals.'],
       ['Persistent Synthetic Records', 'SQLite local DB (zero-config) + Supabase Postgres migration with app_meta seed guard.'],
-      ['Dual-Side Input Validation', 'Shared Zod schema enforces rules in React UI AND API handlers (HTTP 400 + fieldErrors).'],
+      ['Dual-Side Input Validation', 'Shared Zod schema enforces rules in React drawer AND API handlers (HTTP 400 + fieldErrors).'],
       ['Role-Based Access Control', 'Server-signed HMAC cookie differentiates Admin (full CRUD) vs Viewer (403 Forbidden).'],
       ['Empty State & Reload Safety', 'Clearing all records persists 0 rows across reloads instead of silently re-seeding.'],
     ];
@@ -387,9 +374,9 @@ async function generatePresentation() {
         y: ry,
         w: 0.24,
         h: 0.24,
-        rectRadius: 0.06,
-        fill: { color: COLORS.emerald },
-        line: { color: COLORS.emerald, width: 0 },
+        rectRadius: 0.05,
+        fill: { color: COLORS.pine },
+        line: { color: COLORS.pine, width: 0 },
       });
       s.addText('✓', {
         x: 7.05,
@@ -410,7 +397,7 @@ async function generatePresentation() {
         fontFace: FONT_HEAD,
         fontSize: 12,
         bold: true,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
       });
       s.addText(desc, {
         x: 7.42,
@@ -435,8 +422,8 @@ async function generatePresentation() {
       {
         day: 'DAY 1',
         title: 'Schema, API & Seed Design',
-        color: COLORS.indigo,
-        bg: COLORS.indigoLight,
+        color: COLORS.obsidian,
+        bg: COLORS.warmStone,
         bullets: [
           'Mapped user journey from dashboard inspection to renewal & empty-state flows.',
           'Defined 14-column subscription schema, enums, and domain metrics.',
@@ -446,10 +433,10 @@ async function generatePresentation() {
       {
         day: 'DAY 2',
         title: 'UI, API & Persistence Build',
-        color: COLORS.sky,
-        bg: COLORS.skyLight,
+        color: COLORS.pine,
+        bg: COLORS.pineLight,
         bullets: [
-          'Built Next.js 15 App Router UI with KPI cards, Radar, and Filterable Table.',
+          'Crafted Swiss financial ledger UI with Category Spend bars & Slide-Over Drawer.',
           'Implemented 6 REST route handlers with shared Zod & HMAC RBAC checks.',
           'Wired Repository Pattern for local node:sqlite and Supabase Postgres.',
         ],
@@ -461,7 +448,7 @@ async function generatePresentation() {
         bg: COLORS.emeraldLight,
         bullets: [
           'Wrote 13 Vitest tests covering validation, reload safety, and 401/403 RBAC.',
-          'Verified full end-to-end flows live in Chromium on production build.',
+          'Verified desktop (1440×900) and mobile (390×844) flows in Chromium.',
           'Produced README, Implementation Notes, and 10-slide presentation.',
         ],
       },
@@ -475,7 +462,7 @@ async function generatePresentation() {
         y: 1.58,
         w: 0.95,
         h: 0.3,
-        rectRadius: 0.08,
+        rectRadius: 0.06,
         fill: { color: d.bg },
         line: { color: d.color, width: 0.75 },
       });
@@ -498,7 +485,7 @@ async function generatePresentation() {
         fontFace: FONT_HEAD,
         fontSize: 14.5,
         bold: true,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
       });
       d.bullets.forEach((b, bi) => {
         s.addText(`•  ${b}`, {
@@ -508,13 +495,12 @@ async function generatePresentation() {
           h: 0.56,
           fontFace: FONT_BODY,
           fontSize: 11,
-          color: COLORS.slateText,
+          color: COLORS.inkSecondary,
           lineSpacingMultiple: 1.15,
         });
       });
     });
 
-    // Bottom User Journey Strip
     addCard(s, 0.65, 4.78, 12.03, 1.95);
     s.addText('Core End-to-End User Journey', {
       x: 0.95,
@@ -524,12 +510,12 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 14,
       bold: true,
-      color: COLORS.navy,
+      color: COLORS.obsidian,
     });
 
     const steps = [
-      ['1. Inspect', 'Review KPI spend & Renewal Radar alerts'],
-      ['2. Validate', 'Submit form checked by shared Zod rules'],
+      ['1. Inspect', 'Review KPI strip, Queue & Category Spend'],
+      ['2. Validate', 'Submit drawer checked by shared Zod'],
       ['3. Persist', 'Write to SQLite / Postgres & verify reload'],
       ['4. Renew', 'Advance date +1 cycle (EOM/leap safe)'],
       ['5. Audit', 'Switch to Viewer for read-only lock'],
@@ -537,7 +523,7 @@ async function generatePresentation() {
 
     steps.forEach(([st, desc], i) => {
       const sx = 0.92 + i * 2.34;
-      addCard(s, sx, 5.4, 2.15, 1.08, { fill: COLORS.bgLight, border: COLORS.border });
+      addCard(s, sx, 5.4, 2.15, 1.08, { fill: COLORS.warmStone, border: COLORS.border });
       s.addText(st, {
         x: sx + 0.14,
         y: 5.52,
@@ -546,7 +532,7 @@ async function generatePresentation() {
         fontFace: FONT_HEAD,
         fontSize: 12,
         bold: true,
-        color: COLORS.indigo,
+        color: COLORS.pine,
       });
       s.addText(desc, {
         x: sx + 0.14,
@@ -555,7 +541,7 @@ async function generatePresentation() {
         h: 0.55,
         fontFace: FONT_BODY,
         fontSize: 10.5,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
       });
     });
   }
@@ -567,24 +553,20 @@ async function generatePresentation() {
     const s = pptx.addSlide();
     addSlideHeader(s, 'Technical Architecture', 'Layered Fullstack Design & Dual-Adapter Persistence', 4);
 
-    // Left 3 Horizontal Architecture Layers
     const layers = [
       {
         title: '1. Presentation Layer — Next.js 15 App Router + React 19 + Tailwind CSS',
-        color: COLORS.indigo,
-        bg: COLORS.indigoLight,
-        body: 'Modular components: SubscriptionTrackerApp orchestrates KPI metrics, RenewalRadar, SubscriptionTable (desktop table + responsive mobile cards + CSV export), Zod-validated SubscriptionModal, and ConfirmDialog.',
+        color: COLORS.obsidian,
+        body: 'Refined editorial components: unified 4-column metric strip, Upcoming Renewals Queue, interactive CategorySpendPanel, integrated status tabs, slide-over contract drawer with live run-rate preview, and responsive mobile cards.',
       },
       {
         title: '2. Application & Security Layer — Next.js REST API + Zod + HMAC-SHA256',
-        color: COLORS.sky,
-        bg: COLORS.skyLight,
-        body: 'Server handlers enforce role permissions from signed HttpOnly cookies (401/403), validate JSON payloads via shared Zod schemas (400 + fieldErrors), and compute normalized USD spend, urgency badges, and EOM-safe renewals.',
+        color: COLORS.pine,
+        body: 'Server handlers enforce role permissions from signed HttpOnly cookies (401/403), validate JSON payloads via shared Zod schemas (400 + fieldErrors), and compute normalized USD spend, category breakdowns, and EOM-safe renewals.',
       },
       {
         title: '3. Persistence Layer — Repository Pattern (SQLite Local & Supabase Postgres)',
         color: COLORS.emerald,
-        bg: COLORS.emeraldLight,
         body: 'Single SubscriptionRepository interface automatically selects SupabaseSubscriptionRepository when cloud keys are present, or zero-config SqliteSubscriptionRepository (Node 24 node:sqlite with WAL mode) locally.',
       },
     ];
@@ -608,7 +590,7 @@ async function generatePresentation() {
         fontFace: FONT_HEAD,
         fontSize: 13.5,
         bold: true,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
       });
       s.addText(l.body, {
         x: 0.95,
@@ -617,13 +599,12 @@ async function generatePresentation() {
         h: 0.84,
         fontFace: FONT_BODY,
         fontSize: 11.5,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
         lineSpacingMultiple: 1.2,
       });
     });
 
-    // Right Column: Engineering Highlights
-    addCard(s, 8.65, 1.35, 4.03, 5.26, { fill: COLORS.navy, border: COLORS.navy });
+    addCard(s, 8.65, 1.35, 4.03, 5.26, { fill: COLORS.obsidian, border: COLORS.obsidian });
     s.addText('Key Engineering Choices', {
       x: 8.95,
       y: 1.62,
@@ -636,7 +617,7 @@ async function generatePresentation() {
     });
 
     const choices = [
-      ['Zero-Config SQLite', 'Uses Node 24 process.getBuiltinModule("node:sqlite") — zero native C++ build headaches and zero Webpack bundling warnings.'],
+      ['Zero-Config SQLite', 'Uses Node 24 process.getBuiltinModule("node:sqlite") — zero native C++ build headaches and zero Webpack bundle warnings.'],
       ['Partial PATCH Safety', 'Separate update Zod schema omits .default() so partial updates never overwrite omitted fields.'],
       ['Strict RLS Migration', 'Postgres schema locks down anon & authenticated PostgREST roles; all writes pass through API RBAC.'],
       ['Formula-Safe CSV', 'Escapes quotes/commas and neutralizes leading =, +, -, @ characters in exported cells.'],
@@ -652,7 +633,7 @@ async function generatePresentation() {
         fontFace: FONT_HEAD,
         fontSize: 12,
         bold: true,
-        color: COLORS.indigoSoft,
+        color: COLORS.pineBorder,
       });
       s.addText(text, {
         x: 8.95,
@@ -661,7 +642,7 @@ async function generatePresentation() {
         h: 0.72,
         fontFace: FONT_BODY,
         fontSize: 10.5,
-        color: 'CBD5E1',
+        color: 'D6D3CD',
         lineSpacingMultiple: 1.15,
       });
     });
@@ -674,7 +655,6 @@ async function generatePresentation() {
     const s = pptx.addSlide();
     addSlideHeader(s, 'Schema & Endpoints', 'Database Schema Constraints & REST API Contract', 5);
 
-    // Left: Schema card
     addCard(s, 0.65, 1.35, 5.2, 5.35);
     s.addText('subscriptions Table (SQLite & Postgres)', {
       x: 0.9,
@@ -684,13 +664,13 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 14.5,
       bold: true,
-      color: COLORS.navy,
+      color: COLORS.obsidian,
     });
 
     const schemaRows = [
       [
-        { text: 'Column', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
-        { text: 'Type / Constraint', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
+        { text: 'Column', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
+        { text: 'Type / Constraint', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
       ],
       ['id', 'bigint identity PK / INTEGER AI'],
       ['name, vendor', 'text (trimmed 2–100 chars)'],
@@ -711,12 +691,11 @@ async function generatePresentation() {
       rowH: 0.4,
       fontFace: FONT_BODY,
       fontSize: 10,
-      color: COLORS.slateText,
+      color: COLORS.inkSecondary,
       border: { type: 'solid', color: COLORS.borderLight, pt: 0.75 },
       colW: [1.75, 2.95],
     });
 
-    // Right: API Contract table
     addCard(s, 6.1, 1.35, 6.58, 5.35);
     s.addText('REST API Route Handlers (src/app/api/**)', {
       x: 6.35,
@@ -726,18 +705,18 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 14.5,
       bold: true,
-      color: COLORS.navy,
+      color: COLORS.obsidian,
     });
 
     const apiRows = [
       [
-        { text: 'Endpoint', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
-        { text: 'Role', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
-        { text: 'Purpose & Status Codes', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
+        { text: 'Endpoint', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
+        { text: 'Role', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
+        { text: 'Purpose & Status Codes', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
       ],
       ['GET /api/health', 'Public', 'Storage engine & row count (200)'],
       ['GET, POST /api/session', 'Public', 'Read/switch Admin or Viewer cookie (200, 400)'],
-      ['GET /api/subscriptions', 'Public', 'Search, filter, sort + KPI summary (200)'],
+      ['GET /api/subscriptions', 'Public', 'Search, filter, sort + KPI & breakdown (200)'],
       ['POST /api/subscriptions', 'Admin', 'Create validated subscription (201, 400, 401, 403)'],
       ['GET /api/subscriptions/[id]', 'Public', 'Fetch single enriched record (200, 400, 404)'],
       ['PATCH /api/subscriptions/[id]', 'Admin', 'Partial update with Zod check (200, 400, 401, 403, 404)'],
@@ -753,20 +732,19 @@ async function generatePresentation() {
       rowH: 0.44,
       fontFace: FONT_BODY,
       fontSize: 9.8,
-      color: COLORS.slateText,
+      color: COLORS.inkSecondary,
       border: { type: 'solid', color: COLORS.borderLight, pt: 0.75 },
       colW: [2.25, 0.78, 3.05],
     });
   }
 
   // =========================================================================
-  // SLIDE 6: Live Demo — Executive Dashboard & Renewal Radar
+  // SLIDE 6: Live Demo — Executive Dashboard & Analytics
   // =========================================================================
   {
     const s = pptx.addSlide();
-    addSlideHeader(s, 'Live Application Demo', 'Executive Dashboard, Spend KPIs & Upcoming Renewals Radar', 6);
+    addSlideHeader(s, 'Live Application Demo', 'Swiss Financial Ledger: KPI Strip, Renewal Queue & Spend Analytics', 6);
 
-    // Framed screenshot on left (1440x900 -> 1.6:1 -> w=8.1, h=5.06)
     addCard(s, 0.65, 1.3, 8.3, 5.3, { fill: COLORS.white, border: COLORS.border });
     s.addImage({
       path: dashboardImg,
@@ -776,27 +754,26 @@ async function generatePresentation() {
       h: 5.06,
     });
 
-    // Right Callouts
     const callouts = [
       {
-        title: '1. Portfolio Spend KPIs',
-        color: COLORS.indigo,
-        text: 'Aggregates active + trial subscriptions into USD monthly & annualized run rates ($1,976.70/mo) while ignoring paused/cancelled spend.',
+        title: '1. Unified 4-Column Metric Strip',
+        color: COLORS.obsidian,
+        text: 'Hairline-divided strip with split numerals ($1,976.70/mo), portfolio seats, 30-day exposure, and clickable urgent filter.',
       },
       {
-        title: '2. Upcoming Renewals Radar',
+        title: '2. Upcoming Renewals Queue',
         color: COLORS.rose,
-        text: 'Highlights the 4 soonest renewals with live day countdowns, auto/manual indicators, and one-click Renew action.',
+        text: 'Lists the 4 soonest active/trial contracts with semantic status dots, Auto/Manual labels, and tactile Mark Renewed button.',
       },
       {
-        title: '3. Interactive Directory',
-        color: COLORS.emerald,
-        text: 'Server-backed search, status/category/cycle filters, multi-column sorting, and one-click CSV export.',
+        title: '3. Interactive Category Spend',
+        color: COLORS.pine,
+        text: 'Proportional category spend bars ($450 Design, $320 Engineering) — click any bar to cross-filter the ledger below.',
       },
       {
-        title: '4. Active Storage Badge',
-        color: COLORS.slateText,
-        text: 'Live footer confirms active SQLite (Local) persistence or Supabase (Postgres) when deployed.',
+        title: '4. Tabbed Ledger & Storage',
+        color: COLORS.inkSecondary,
+        text: 'Integrated Status Tabs (All 9, Active 7, Trial 1), search/sort, CSV export, and SQLite (Local) footer status.',
       },
     ];
 
@@ -820,7 +797,7 @@ async function generatePresentation() {
         h: 0.68,
         fontFace: FONT_BODY,
         fontSize: 10,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
         lineSpacingMultiple: 1.15,
       });
     });
@@ -831,17 +808,16 @@ async function generatePresentation() {
   // =========================================================================
   {
     const s = pptx.addSlide();
-    addSlideHeader(s, 'Security & Data Integrity', 'Dual-Side Input Validation & Server-Enforced RBAC', 7);
+    addSlideHeader(s, 'Security & Data Integrity', 'Slide-Over Contract Validation & Server-Enforced RBAC', 7);
 
-    // Left panel: Validation screenshot
     addCard(s, 0.65, 1.3, 5.88, 5.45);
-    s.addText('Client + Server Zod Validation (HTTP 400)', {
+    s.addText('Slide-Over Drawer & Dual-Side Zod Validation (HTTP 400)', {
       x: 0.85,
       y: 1.46,
       w: 5.48,
       h: 0.3,
       fontFace: FONT_HEAD,
-      fontSize: 13,
+      fontSize: 12.5,
       bold: true,
       color: COLORS.rose,
     });
@@ -853,7 +829,7 @@ async function generatePresentation() {
       h: 3.425,
     });
     s.addText(
-      '• Shared Zod schema rejects blank fields, negative costs (-50), 0 or decimal seats, and impossible calendar dates (2026-02-30).\n• API mirrors identical checks returning structured 400 fieldErrors.',
+      '• Grouped 3-section drawer with live monthly/annual normalized run-rate preview.\n• Shared Zod rules reject negative costs (-50), 0 seats, blank inputs, and impossible dates (2026-02-30) on both client & server.',
       {
         x: 0.85,
         y: 5.42,
@@ -861,12 +837,11 @@ async function generatePresentation() {
         h: 1.15,
         fontFace: FONT_BODY,
         fontSize: 10.5,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
         lineSpacingMultiple: 1.25,
       }
     );
 
-    // Right panel: Viewer RBAC screenshot
     addCard(s, 6.8, 1.3, 5.88, 5.45);
     s.addText('Role-Based Access Control (Viewer Mode → HTTP 403)', {
       x: 7.0,
@@ -874,7 +849,7 @@ async function generatePresentation() {
       w: 5.48,
       h: 0.3,
       fontFace: FONT_HEAD,
-      fontSize: 13,
+      fontSize: 12.5,
       bold: true,
       color: COLORS.amber,
     });
@@ -886,7 +861,7 @@ async function generatePresentation() {
       h: 3.425,
     });
     s.addText(
-      '• Role switcher sets an HMAC-SHA256 signed HttpOnly cookie verified via timingSafeEqual.\n• Viewer role locks all UI mutations and rejects direct POST/PATCH/DELETE calls with 403 Forbidden (401 if tampered).',
+      '• Segmented role switcher sets an HMAC-SHA256 signed HttpOnly cookie verified via timingSafeEqual.\n• Viewer mode displays a full-width audit strip, locks all UI write controls, and returns 403 Forbidden on direct API mutations.',
       {
         x: 7.0,
         y: 5.42,
@@ -894,7 +869,7 @@ async function generatePresentation() {
         h: 1.15,
         fontFace: FONT_BODY,
         fontSize: 10.5,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
         lineSpacingMultiple: 1.25,
       }
     );
@@ -907,7 +882,6 @@ async function generatePresentation() {
     const s = pptx.addSlide();
     addSlideHeader(s, 'Persistence Engineering', 'Reload Durability & True Empty-State Handling', 8);
 
-    // Left: Empty State Screenshot
     addCard(s, 0.65, 1.32, 7.6, 4.86);
     s.addImage({
       path: emptyStateImg,
@@ -916,7 +890,7 @@ async function generatePresentation() {
       w: 7.4,
       h: 4.625,
     });
-    s.addText('Verified in live browser: Clearing all records renders the empty state and stays 0/0 after full reload.', {
+    s.addText('Verified in live browser: Clearing all records hides the analytics band gracefully and stays 0/0 after reload.', {
       x: 0.65,
       y: 6.28,
       w: 7.6,
@@ -927,7 +901,6 @@ async function generatePresentation() {
       color: COLORS.muted,
     });
 
-    // Right: Explanation Cards
     addCard(s, 8.5, 1.32, 4.18, 2.5);
     s.addText('Why app_meta Prevents Re-Seed Bugs', {
       x: 8.75,
@@ -937,10 +910,10 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 13.5,
       bold: true,
-      color: COLORS.navy,
+      color: COLORS.obsidian,
     });
     s.addText(
-      'Naive prototypes re-seed whenever COUNT(*) === 0, making an intentional empty state vanish on page refresh.\n\nSubLedger stores initialized_seed = "true" in app_meta on first boot—so deleting or clearing every record survives reloads cleanly.',
+      'Naive prototypes re-seed whenever COUNT(*) === 0, making an intentional empty state vanish on page refresh.\n\nSubLedger stores initialized_seed = "true" in app_meta on first boot—so clearing every record survives reloads cleanly.',
       {
         x: 8.75,
         y: 1.96,
@@ -948,12 +921,12 @@ async function generatePresentation() {
         h: 1.65,
         fontFace: FONT_BODY,
         fontSize: 11,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
         lineSpacingMultiple: 1.2,
       }
     );
 
-    addCard(s, 8.5, 4.02, 4.18, 2.7, { fill: COLORS.indigoLight, border: COLORS.indigoSoft });
+    addCard(s, 8.5, 4.02, 4.18, 2.7, { fill: COLORS.pineLight, border: COLORS.pineBorder });
     s.addText('Verified Persistence Scenarios', {
       x: 8.75,
       y: 4.24,
@@ -962,7 +935,7 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 13.5,
       bold: true,
-      color: COLORS.indigo,
+      color: COLORS.pine,
     });
     s.addText(
       '✓ Create "Sentry Business" → reload → 10 records persist\n\n✓ Clear all records → reload → 0 records & empty state persist\n\n✓ One-click "Load Sample Data" restores 9 synthetic records',
@@ -973,7 +946,7 @@ async function generatePresentation() {
         h: 1.85,
         fontFace: FONT_BODY,
         fontSize: 11,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
         lineSpacingMultiple: 1.2,
       }
     );
@@ -984,13 +957,12 @@ async function generatePresentation() {
   // =========================================================================
   {
     const s = pptx.addSlide();
-    addSlideHeader(s, 'Quality Assurance', 'Automated Tests & FS-023 Acceptance Gate Verification', 9);
+    addSlideHeader(s, 'Quality Assurance', 'Automated Tests, Desktop & Mobile Verification Matrix', 9);
 
-    // Top 3 KPI boxes for test execution
     const metrics = [
-      { k: 'TYPESCRIPT & BUILD', v: '0 Errors', sub: 'tsc --noEmit & next build passed cleanly', c: COLORS.indigo },
-      { k: 'AUTOMATED VITEST SUITE', v: '13 / 13 Passed', sub: '3 suites: validation, repository, API RBAC', c: COLORS.emerald },
-      { k: 'LIVE BROWSER E2E', v: 'All Gates Passed', sub: 'Production server verified in Chromium (1440×900)', c: COLORS.sky },
+      { k: 'TYPESCRIPT & BUILD', v: '0 Errors', sub: 'tsc --noEmit & next build passed cleanly', c: COLORS.obsidian },
+      { k: 'AUTOMATED VITEST SUITE', v: '13 / 13 Passed', sub: '3 suites: validation, repository, API RBAC', c: COLORS.pine },
+      { k: 'MULTI-VIEWPORT E2E', v: 'Desktop + Mobile', sub: 'Verified 1440×900 & 390×844 (0 overflow)', c: COLORS.emerald },
     ];
     metrics.forEach((m, i) => {
       const mx = 0.65 + i * 4.1;
@@ -1023,24 +995,23 @@ async function generatePresentation() {
         h: 0.26,
         fontFace: FONT_BODY,
         fontSize: 10,
-        color: COLORS.slateText,
+        color: COLORS.inkSecondary,
       });
     });
 
-    // Acceptance Matrix Table
     addCard(s, 0.65, 2.75, 12.03, 4.0);
     const gateRows = [
       [
-        { text: 'FS-023 Acceptance Check', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
-        { text: 'Verification Method', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
-        { text: 'Observed Result', options: { bold: true, fill: { color: COLORS.bgLight }, color: COLORS.navy } },
+        { text: 'FS-023 Acceptance Check', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
+        { text: 'Verification Method', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
+        { text: 'Observed Result', options: { bold: true, fill: { color: COLORS.warmStone }, color: COLORS.obsidian } },
       ],
-      ['Record software subscriptions & renewal dates', 'POST /api/subscriptions + live modal UI', 'PASS — Created Sentry Business (201) & updated KPIs'],
+      ['Record software subscriptions & renewal dates', 'POST /api/subscriptions + slide-over drawer', 'PASS — Created Sentry Business (201) & updated KPIs'],
       ['Complete workflow from UI to persistent storage', 'SQLite repo restart test + browser page.reload()', 'PASS — Record & updates persist across restarts'],
-      ['Invalid input rejected on both client and server', 'Zod unit tests, API 400 test & modal negative inputs', 'PASS — Inline errors & HTTP 400 fieldErrors returned'],
+      ['Invalid input rejected on both client and server', 'Zod unit tests, API 400 test & drawer errors', 'PASS — Inline errors & HTTP 400 fieldErrors returned'],
       ['Empty state works & survives reload', 'repository.test.ts clearAll + browser Clear & Reload', 'PASS — Clean empty card shown; 0/0 persists on reload'],
       ['Role access restrictions enforced', 'api.test.ts (401/403) + Viewer switcher in Chromium', 'PASS — UI buttons locked & server rejects mutations (403)'],
-      ['No real credentials or personal data', 'Seed inspection & automated test assertion', 'PASS — Fictional Veltro Labs & .example emails only'],
+      ['Responsive layout & zero PII', 'Mobile 390×844 audit + seed content assertions', 'PASS — Zero horizontal overflow; synthetic Veltro Labs only'],
     ];
 
     s.addTable(gateRows, {
@@ -1050,7 +1021,7 @@ async function generatePresentation() {
       rowH: 0.48,
       fontFace: FONT_BODY,
       fontSize: 10.5,
-      color: COLORS.slateText,
+      color: COLORS.inkSecondary,
       border: { type: 'solid', color: COLORS.borderLight, pt: 0.75 },
       colW: [3.85, 3.85, 3.83],
     });
@@ -1063,7 +1034,6 @@ async function generatePresentation() {
     const s = pptx.addSlide();
     addSlideHeader(s, 'Deployment & Handover', 'Local Quickstart, Cloud Deployment & Assessment Deliverables', 10);
 
-    // Left: Local + Cloud Deployment
     addCard(s, 0.65, 1.35, 5.8, 5.35);
     s.addText('Zero-Config Local & Cloud Ready', {
       x: 0.92,
@@ -1073,10 +1043,10 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 15.5,
       bold: true,
-      color: COLORS.navy,
+      color: COLORS.obsidian,
     });
 
-    addCard(s, 0.92, 2.08, 5.26, 1.8, { fill: COLORS.bgLight, border: COLORS.border });
+    addCard(s, 0.92, 2.08, 5.26, 1.8, { fill: COLORS.warmStone, border: COLORS.border });
     s.addText('Local Execution (SQLite Built-In)', {
       x: 1.12,
       y: 2.22,
@@ -1085,7 +1055,7 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 12,
       bold: true,
-      color: COLORS.indigo,
+      color: COLORS.obsidian,
     });
     s.addText(
       'npm install\nnpm run typecheck && npm test && npm run build\nnpm run dev   # http://localhost:3000',
@@ -1096,12 +1066,12 @@ async function generatePresentation() {
         h: 1.1,
         fontFace: 'Consolas',
         fontSize: 11,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
         lineSpacingMultiple: 1.3,
       }
     );
 
-    addCard(s, 0.92, 4.1, 5.26, 2.3, { fill: COLORS.emeraldLight, border: 'A7F3D0' });
+    addCard(s, 0.92, 4.1, 5.26, 2.3, { fill: COLORS.pineLight, border: COLORS.pineBorder });
     s.addText('Production Path (Vercel + Supabase Postgres)', {
       x: 1.12,
       y: 4.24,
@@ -1110,7 +1080,7 @@ async function generatePresentation() {
       fontFace: FONT_HEAD,
       fontSize: 12,
       bold: true,
-      color: COLORS.emerald,
+      color: COLORS.pine,
     });
     s.addText(
       '1. Apply supabase/migrations/20261212000000_init_subscriptions.sql\n2. Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY & SESSION_SECRET on Vercel\n3. Deploy from GitHub — repository auto-switches to Postgres with RLS enabled',
@@ -1121,13 +1091,12 @@ async function generatePresentation() {
         h: 1.6,
         fontFace: FONT_BODY,
         fontSize: 11,
-        color: COLORS.navy,
+        color: COLORS.obsidian,
         lineSpacingMultiple: 1.25,
       }
     );
 
-    // Right: Deliverables Checklist
-    addCard(s, 6.75, 1.35, 5.93, 5.35, { fill: COLORS.navy, border: COLORS.navy });
+    addCard(s, 6.75, 1.35, 5.93, 5.35, { fill: COLORS.obsidian, border: COLORS.obsidian });
     s.addText('Creare Mind 4 Deliverables Checklist', {
       x: 7.05,
       y: 1.6,
@@ -1148,7 +1117,7 @@ async function generatePresentation() {
 
     delivs.forEach(([title, desc], i) => {
       const dy = 2.2 + i * 1.05;
-      addCard(s, 7.05, dy, 5.33, 0.9, { fill: COLORS.slateDark, border: '334155' });
+      addCard(s, 7.05, dy, 5.33, 0.9, { fill: COLORS.obsidianSoft, border: '3F3F3C' });
       s.addText(title, {
         x: 7.25,
         y: dy + 0.12,
@@ -1157,7 +1126,7 @@ async function generatePresentation() {
         fontFace: FONT_HEAD,
         fontSize: 12,
         bold: true,
-        color: COLORS.indigoSoft,
+        color: COLORS.pineBorder,
       });
       s.addText(desc, {
         x: 7.25,
@@ -1166,7 +1135,7 @@ async function generatePresentation() {
         h: 0.4,
         fontFace: FONT_BODY,
         fontSize: 10.5,
-        color: 'CBD5E1',
+        color: 'D6D3CD',
       });
     });
   }

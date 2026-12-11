@@ -6,6 +6,7 @@ import {
   classifyUrgency,
   computeSummary,
   enrichSubscription,
+  splitCurrencyParts,
 } from '@/lib/domain';
 import type { Subscription } from '@/lib/types';
 import {
@@ -174,6 +175,10 @@ describe('Validation & Domain Logic', () => {
     expect(summary.totalSeats).toBe(10);
     expect(summary.monthlySpendUsd).toBe(100);
     expect(summary.dueWithin7DaysCount).toBe(1);
+    expect(summary.categoryBreakdown).toEqual([
+      { category: 'Engineering', monthlySpendUsd: 100, count: 1, sharePercent: 100 },
+    ]);
+    expect(splitCurrencyParts(1976.7, 'USD')).toEqual({ whole: '$1,976', fraction: '.70' });
 
     const csv = buildCsvExport(enriched);
     expect(csv).toContain("'=MaliciousTool");

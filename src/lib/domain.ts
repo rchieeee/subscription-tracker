@@ -1,9 +1,11 @@
 import type {
   BillingCycle,
+  CategorySpendItem,
   Currency,
   DashboardSummary,
   RenewalUrgency,
   Subscription,
+  SubscriptionCategory,
   SubscriptionStatus,
   SubscriptionWithMetrics,
 } from './types';
@@ -142,6 +144,11 @@ export function computeSummary(items: SubscriptionWithMetrics[]): DashboardSumma
   let dueWithin30DaysCount = 0;
   let renewing30DaysSpendUsd = 0;
 
+  const categoryMap = new Map<
+    SubscriptionCategory,
+    { monthlySpendUsd: number; count: number }
+  >();
+
   for (const item of items) {
     if (item.status === 'active') activeCount += 1;
     else if (item.status === 'trial') trialCount += 1;
@@ -157,6 +164,15 @@ export function computeSummary(items: SubscriptionWithMetrics[]): DashboardSumma
     monthlySpendUsd += item.monthlyCostUsd;
     annualSpendUsd += item.annualCostUsd;
 
+    const existingCat = categoryMap.get(item.category) ?? {
+      monthlySpendUsd: 0,
+      count: 0,
+    };
+    categoryMap.set(item.category, {
+      monthlySpendUsd: existingCat.monthlySpendUsd + item.monthlyCostUsd,
+      count: existingCat.count + 1,
+    });
+
     if (item.daysUntilRenewal < 0) {
       overdueCount += 1;
     } else if (item.daysUntilRenewal <= 7) {
@@ -170,6 +186,28 @@ export function computeSummary(items: SubscriptionWithMetrics[]): DashboardSumma
     }
   }
 
+  const roundedMonthlySpend = roundMoney(monthlySpendUsd);
+  const categoryBreakdown: CategorySpendItem[] = Array.from(categoryMap.entries())
+    .map(([category, stats]) => {
+      const catMonthly = roundMoney(stats.monthlySpendUsd);
+      const sharePercent =
+        roundedMonthlySpend > 0
+          ? Math.round((catMonthly / roundedMonthlySpend) * 1000) / 10
+          : 0;
+      return {
+        category,
+        monthlySpendUsd: catMonthly,
+        count: stats.count,
+        sharePercent,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.monthlySpendUsd - a.monthlySpendUsd ||
+        b.count - a.count ||
+        a.category.localeCompare(b.category)
+    );
+
   return {
     totalCount: items.length,
     activeCount,
@@ -177,12 +215,13 @@ export function computeSummary(items: SubscriptionWithMetrics[]): DashboardSumma
     pausedCount,
     cancelledCount,
     totalSeats,
-    monthlySpendUsd: roundMoney(monthlySpendUsd),
+    monthlySpendUsd: roundedMonthlySpend,
     annualSpendUsd: roundMoney(annualSpendUsd),
     overdueCount,
     dueWithin7DaysCount,
     dueWithin30DaysCount,
     renewing30DaysSpendUsd: roundMoney(renewing30DaysSpendUsd),
+    categoryBreakdown,
   };
 }
 
@@ -193,6 +232,21 @@ export function formatCurrency(amount: number, currency: Currency = 'USD'): stri
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
+}
+
+export function splitCurrencyParts(
+  amount: number,
+  currency: Currency = 'USD'
+): { whole: string; fraction: string } {
+  const formatted = formatCurrency(amount, currency);
+  const dotIndex = formatted.lastIndexOf('.');
+  if (dotIndex === -1) {
+    return { whole: formatted, fraction: '' };
+  }
+  return {
+    whole: formatted.slice(0, dotIndex),
+    fraction: formatted.slice(dotIndex),
+  };
 }
 
 const SHORT_MONTHS = [

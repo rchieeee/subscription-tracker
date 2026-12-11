@@ -10,11 +10,11 @@ SubLedger is a standalone, end-to-end fullstack SaaS subscription and renewal tr
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ React 19 / Next.js 15 Client UI (Tailwind CSS)                         │
-│  • KPI Spend & Renewal Summary Cards                                    │
-│  • Upcoming Renewals Radar (Top 4 urgent active/trial tools)            │
-│  • Searchable, Filterable, Sortable Ledger + CSV Export                 │
-│  • Dual-Validated Modal Form (Zod) & Role Switcher (Admin / Viewer)     │
+│ React 19 / Next.js 15 Client UI (Tailwind CSS · Swiss Financial Ledger) │
+│  • Unified 4-Column Executive KPI Strip (clickable urgency filter)      │
+│  • Upcoming Renewals Queue + Interactive Monthly Spend by Category      │
+│  • Integrated Status Tabs, Search, Sortable Ledger & Formula-Safe CSV   │
+│  • Slide-Over Contract Drawer (Zod + Live Run-Rate Preview) & RBAC      │
 └───────────────────────────────┬─────────────────────────────────────────┘
                                 │ HTTP JSON + HttpOnly HMAC Cookie
 ┌───────────────────────────────▼─────────────────────────────────────────┐
