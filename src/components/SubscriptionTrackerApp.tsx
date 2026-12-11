@@ -72,7 +72,7 @@ export function SubscriptionTrackerApp() {
   const [subscriptions, setSubscriptions] = useState<SubscriptionWithMetrics[]>([]);
   const [upcomingRenewals, setUpcomingRenewals] = useState<SubscriptionWithMetrics[]>([]);
   const [summary, setSummary] = useState<DashboardSummary>(EMPTY_SUMMARY);
-  const [storageEngine, setStorageEngine] = useState<StorageEngine>('sqlite');
+  const [storageEngine, setStorageEngine] = useState<StorageEngine | null>(null);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [filters, setFilters] = useState<TableFilters>(DEFAULT_FILTERS);
   const [loading, setLoading] = useState<boolean>(true);
@@ -575,7 +575,7 @@ export function SubscriptionTrackerApp() {
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#57554E]">
           <Database aria-hidden="true" className="size-3.5 text-[#0F766E]" />
-          Storage: {STORAGE_LABEL_MAP[storageEngine]}
+          Storage: {storageEngine ? STORAGE_LABEL_MAP[storageEngine] : 'Connecting...'}
         </span>
       </footer>
 

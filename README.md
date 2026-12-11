@@ -1,6 +1,9 @@
 # SubLedger — Software Subscription & Renewal Tracker
 
 > **Creare Mind Technical Assessment `FS-023`** · Fictional Client Scenario: **Veltro Labs** (100% synthetic records; zero real credentials or personal data)
+>
+> - **Live Working Prototype:** https://subscription-tracker-prototype.vercel.app
+> - **GitHub Repository:** https://github.com/rchieeee/subscription-tracker
 
 SubLedger is a standalone, end-to-end fullstack SaaS subscription and renewal tracker. It lets internal IT & finance leads record software subscriptions, track upcoming and overdue renewal dates, calculate normalized monthly/annualized spend across billing cycles and currencies, enforce dual-side validation, and restrict write mutations via server-verified role-based access control (`Admin` vs `Viewer`).
 

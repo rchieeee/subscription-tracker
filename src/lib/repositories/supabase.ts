@@ -107,19 +107,26 @@ export class SupabaseSubscriptionRepository implements SubscriptionRepository {
     }
 
     if (!data || data.value !== 'true') {
-      const seed = buildSyntheticSeedRecords().map(toDbInsertPayload);
-      const { error: insertErr } = await this.client.from('subscriptions').insert(seed);
-      if (insertErr) {
-        throw new Error(`Supabase initial seed failed: ${insertErr.message}`);
-      }
-      const { error: metaErr } = await this.client
+      // Atomically claim initialization across concurrent serverless cold starts
+      const { data: claimed, error: claimErr } = await this.client
         .from('app_meta')
         .upsert(
           { key: 'initialized_seed', value: 'true', updated_at: new Date().toISOString() },
-          { onConflict: 'key' }
-        );
-      if (metaErr) {
-        throw new Error(`Supabase meta flag update failed: ${metaErr.message}`);
+          { onConflict: 'key', ignoreDuplicates: true }
+        )
+        .select('key');
+
+      if (claimErr) {
+        throw new Error(`Supabase initialization claim failed: ${claimErr.message}`);
+      }
+
+      if (Array.isArray(claimed) && claimed.length > 0) {
+        const seed = buildSyntheticSeedRecords().map(toDbInsertPayload);
+        const { error: insertErr } = await this.client.from('subscriptions').insert(seed);
+        if (insertErr) {
+          await this.client.from('app_meta').delete().eq('key', 'initialized_seed');
+          throw new Error(`Supabase initial seed failed: ${insertErr.message}`);
+        }
       }
     }
   }

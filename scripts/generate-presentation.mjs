@@ -1109,9 +1109,9 @@ async function generatePresentation() {
     });
 
     const delivs = [
-      ['1. GitHub Repository Source', 'Complete TypeScript/Next.js codebase, tests, migration SQL, and clean Git history ready to push.'],
-      ['2. Live Working Prototype', 'Production-built & verified locally; Vercel + Supabase adapter pre-configured for instant cloud link.'],
-      ['3. Detailed Implementation Notes', 'Ready-to-paste technical breakdown saved at docs/IMPLEMENTATION_NOTES.md & README.md.'],
+      ['1. GitHub Repository Link', 'https://github.com/rchieeee/subscription-tracker (public main branch, full Next.js/TS source, tests & migration SQL).'],
+      ['2. Live Working Prototype Link', 'https://subscription-tracker-prototype.vercel.app (deployed on Vercel backed by live Supabase Postgres).'],
+      ['3. Detailed Implementation Notes', 'Ready-to-paste technical summary saved at docs/IMPLEMENTATION_NOTES.md & README.md.'],
       ['4. PowerPoint Presentation (.PPTX)', 'This 10-slide executive deck saved at deliverables/FS-023-SubLedger-Presentation.pptx (< 4 MB).'],
     ];
 
