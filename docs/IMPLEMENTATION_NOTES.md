@@ -1,0 +1,28 @@
+# Detailed Implementation Notes — Creare Mind Assessment FS-023
+
+> Ready to copy-paste directly into the Creare Mind submission form's **"3. Detailed Implementation Notes"** field.
+
+---
+
+## 1. Overview & Fictional Scenario
+I built **SubLedger**, a standalone fullstack software subscription and renewal tracker for the fictional client **Veltro Labs**. All records, vendor notes, and simulated user personas (`Nadia Chen`, `Rohan Mehta`, `@veltro-demo.example`) are 100% synthetic with zero real credentials or personal data.
+
+## 2. Three-Day Execution Plan Alignment
+- **Day 1 — User Journey, Data Schema & Synthetic Seeding:** Mapped the core workflow (record, inspect upcoming renewals, advance/renew cycle, edit, delete, clear/restore empty state), designed the 14-field subscription model (`src/lib/types.ts`), defined REST actions, and authored 9 realistic Veltro Labs sample subscriptions covering overdue, due within 7 days, due within 30 days, trial, quarterly, annual, and cancelled states (`src/lib/seed-data.ts`).
+- **Day 2 — UI, API & Persistence Integration:** Built the Next.js 15 App Router frontend (`src/components/**`), 6 backend route handlers (`src/app/api/**`), dual-side Zod validation (`src/lib/validation.ts`), HMAC-SHA256 role-based access control (`src/lib/auth.ts`), and the dual-adapter repository layer (`src/lib/repositories/**`) supporting zero-config local SQLite (`node:sqlite`) and production Supabase Postgres (`supabase/migrations/20261212000000_init_subscriptions.sql`).
+- **Day 3 — Validation Hardening, Reload Persistence & Deliverables:** Verified invalid input rejection on both client and server, confirmed both record mutations and cleared empty states survive full browser reloads via the `app_meta` seed-guard pattern, wrote 13 automated Vitest unit/integration tests (`tests/**`), ran live end-to-end browser verification on the production build, and generated documentation and a 10-slide presentation deck.
+
+## 3. Technical Stack & Architectural Decisions
+- **Next.js 15 (App Router) + TypeScript + Tailwind CSS:** Single cohesive repository delivering both SSR-ready React UI and serverless-compatible REST API Route Handlers with strict TypeScript checking.
+- **Dual-Side Zod Validation (`src/lib/validation.ts`):** The exact same validation schema enforces bounds on the React form (`noValidate` + inline per-field error messages) and on every API write request (`400 Bad Request` with structured `fieldErrors`). Rejects empty strings, negative/NaN costs, fractional or zero seats, impossible calendar dates (e.g., `2026-02-30`), and out-of-range dates. Partial `PATCH` uses a separate schema without `.default()` values so omitted fields are never silently overwritten.
+- **Server-Enforced RBAC (`Admin` vs `Viewer`):** Workspace role switching (`POST /api/session`) issues an `HttpOnly`, `SameSite=Lax` cookie signed with HMAC-SHA256 and verified via `crypto.timingSafeEqual`. Switching to **Viewer** disables write actions in the UI AND blocks all write endpoints (`POST`, `PATCH`, `DELETE`, `/renew`, `/reset`) on the server with `403 Forbidden` (missing or tampered cookies return `401 Unauthorized`).
+- **Dual-Adapter Repository Pattern + Empty-State Guard:** Locally, `SqliteSubscriptionRepository` loads Node 24's built-in `node:sqlite` (`DatabaseSync`) via `process.getBuiltinModule`, creates WAL-mode tables and indexes automatically, and stores an `initialized_seed = 'true'` flag in `app_meta`. Because initialization checks `app_meta` rather than `COUNT(*) === 0`, intentionally clearing all records leaves the database empty across full page reloads without re-seeding. When `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured (e.g., on Vercel), the factory switches to `SupabaseSubscriptionRepository` backed by Postgres with RLS enabled and direct `anon`/`authenticated` PostgREST access revoked.
+- **Domain Calculations (`src/lib/domain.ts`):** Normalizes monthly/quarterly/annual cycles and synthetic multi-currency entries (`USD`, `EUR`, `GBP`, `INR`) to USD monthly/annualized run rates, classifies renewal urgency, safely advances end-of-month/leap-year dates on one-click renewal (promoting `trial` to `active`), and exports formula-injection-safe CSV files.
+
+## 4. Verification & Test Evidence
+- **TypeScript & Production Build:** `npm run typecheck` (`tsc --noEmit`) passed with 0 errors; `npm run build` compiled all static pages and 6 dynamic API routes cleanly with 0 warnings.
+- **Automated Vitest Suite (`npm test`):** **3 test files, 13/13 tests passed** covering:
+  - `tests/validation.test.ts` (7 tests): valid payload normalization, rejection of invalid costs/seats/calendar dates, partial PATCH safety, normalized spend, EOM/leap-year renewal math, and CSV escaping.
+  - `tests/repository.test.ts` (3 tests): initial 9-record synthetic seed, close/reopen SQLite reload persistence, and `clearAll()` empty-state persistence across restarts.
+  - `tests/api.test.ts` (3 tests): `401` on missing/tampered cookies, `403` on all Viewer write endpoints, `400` on invalid/malformed inputs, full `POST -> GET -> PATCH -> POST /renew -> DELETE -> 404` lifecycle, and `/reset` `clear`/`seed` flows.
+- **Live End-to-End Browser Verification (`http://localhost:3000`):** Verified seeded dashboard (`Storage: SQLite (Local)`), inline rejection of invalid inputs (`-50` cost, `0` seats, blank fields), creating `"Sentry Business"` (updating KPIs to 10 records) and confirming it survives full page reload, switching to `Viewer · Read-Only` (UI lock + banner), clearing all records to confirm persisted empty state across full page reload, and restoring the 9 sample records cleanly.
